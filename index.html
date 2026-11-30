@@ -409,6 +409,18 @@ nav.tabs button:disabled{opacity:.45;filter:grayscale(.7)}
 .adots{display:flex;gap:3px;margin-top:3px;align-items:center}.adots i{width:10px;height:10px;border-radius:50%;background:#2a6fdb;border:1.5px solid #16161c}.adots i.b{background:var(--rc,#9a9a9a)}.adots span{font-size:11px;font-weight:800}.apt .btn{font-size:13px;padding:5px 9px;white-space:nowrap}
 .pal{display:flex;flex-direction:column;gap:5px}.pa{display:flex;gap:8px;align-items:center;border:2px dashed var(--line);border-radius:10px;padding:6px 8px;opacity:.55}.pa.on{opacity:1;border-style:solid;background:color-mix(in srgb,var(--pc,#2a6fdb) 10%,var(--panel))}.pa.leg.on{border-color:#f5b700;background:color-mix(in srgb,#f5b700 16%,var(--panel))}.pa>span{font-size:20px}.pa>div{flex:1;display:flex;flex-direction:column}.pa small{font-weight:700;color:var(--soft);font-size:12px}.pa em{font-style:normal;font-weight:800;font-size:12px;white-space:nowrap}
 .pam{font-size:12px;font-weight:800;margin:0 0 4px}
+.map.map3d{position:relative;background:#9fd2ee}.map.map3d canvas{display:block;width:100%;cursor:grab}.map.map3d canvas:active{cursor:grabbing}
+.m3ov{position:absolute;left:0;right:0;top:0;pointer-events:none}.m3pins>*{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform}
+.m3pin{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;margin:-46px 0 0 -18px;width:36px}
+.m3p{display:block;line-height:0;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
+.m3pin small{margin-top:2px;font:800 11px Nunito,system-ui,sans-serif;color:#16161c;background:#fff;border:2px solid #16161c;border-radius:6px;padding:0 4px;white-space:nowrap}
+.m3pin em{position:absolute;top:-16px;font:800 10px Nunito,sans-serif;font-style:normal;background:#8e44ad;color:#fff;border-radius:6px;padding:0 4px;white-space:nowrap}
+.m3pin.act{margin:-40px 0 0 -20px;width:40px}
+@media(max-width:520px){.m3pin small{display:none}.m3qg{font-size:13px}}
+.m3qg{margin:4px 0 0 -30px;font:400 16px Bangers,Impact,sans-serif;background:#2a6fdb;color:#fff;border:2px solid #16161c;border-radius:8px;padding:0 6px;white-space:nowrap}
+.m3sec{margin:-12px 0 0 -12px;font-size:20px;filter:drop-shadow(1px 1px 0 #16161c)}
+@media(prefers-reduced-motion:no-preference){.m3pin:not(.act) .m3p{animation:pinBob 1.4s ease-in-out infinite}}@keyframes pinBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.m3pin:hover .m3p,.m3pin:focus-visible .m3p{filter:brightness(1.15)}
 .modal{position:fixed;inset:0;background:rgba(10,10,15,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal[hidden]{display:none}.modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0}
 .powers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
@@ -489,7 +501,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
  </section>
 
  <section id="v-missions" hidden>
-  <div class="card mapcard"><h2>Carte de la ville</h2><p class="muted" style="margin:2px 0 10px">Les alertes « ! » clignotent là où on a besoin de toi. Touche-en une pour lancer une mission. Chaque mission réussie fait baisser la criminalité du quartier : un quartier sécurisé 🛡 te rapporte des Héroïx en continu. Le crime remonte avec le temps. Les événements ★ violets ne durent que 4 minutes.</p><div class="map" id="map"></div></div>
+  <div class="card mapcard"><h2>Carte de la ville</h2><p class="muted" style="margin:2px 0 10px">Les alertes « ! » clignotent là où on a besoin de toi. Touche-en une pour lancer une mission. Chaque mission réussie fait baisser la criminalité du quartier : un quartier sécurisé 🛡 te rapporte des Héroïx en continu. Le crime remonte avec le temps. Les événements ★ violets ne durent que 4 minutes.</p><div class="map" id="map"></div><div id="mapLeg"></div></div>
   <div class="card">
    <h2>Missions</h2>
    <p class="muted">Chaque mission demande une puissance 💪. Additionne celle de tes héros : si tu l’atteins, la réussite est garantie à 100 %. En dessous, tes chances chutent vite (90 % de la puissance ≈ 81 %, la moitié ≈ 25 %), plus +5 % par pouvoir différent dans l’équipe. Chaque héros envoyé gagne l’XP de la mission.</p>
@@ -1077,6 +1089,98 @@ let PXc={};const PX=()=>PXc;
 const paTeam=(team,k)=>sumPA(team)[k]||0;
 const RNAMES=['Commun','Rare','Super rare','Épique','Légendaire'];
 function paBlock(h){const L=PA[h.power]||[],n=paN(h);return`<h3 style="margin:12px 0 6px">Aptitudes de pouvoir · ${n}/5</h3><p class="meta" style="margin:-2px 0 6px">Actives quand ${esc(h.name)} combat avec toi (ou part en mission pour les bonus de mission).</p><div class="pal">${L.map((a,i)=>{const on=i<n;return`<div class="pa${on?' on':''}${i===4?' leg':''}"><span>${on?(i===4?'⭐':'✨'):'🔒'}</span><div><b>${a[0]}</b><small>${a[1]}</small></div><em>${on?'Active':i===4?'Légendaire uniquement':RNAMES[i]+' requis'}</em></div>`}).join('')}</div>`}
+/* ---------- carte 3D de la ville ---------- */
+const CITY=(()=>{let ok=false,rd,sc,cam,root,ov,pinsEl,legEl,disc={},anim=[],cars=[],drag=null,yaw=0,yawT=0,raf=0,last=0;const T=window.THREE;
+ const W=(x,y)=>[(x-400)/20,(y-230)/20];
+ const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.05,flatShading:true},o||{}));
+ const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||root).add(o);return o};
+ const box=(w,h,d,c,x,z,y,o)=>add(new T.BoxGeometry(w,h,d),M(c,o),x,(y||0)+h/2,z);
+ const cyl=(r1,r2,h,c,x,z,y,seg,o)=>add(new T.CylinderGeometry(r1,r2,h,seg||16),M(c,o),x,(y||0)+h/2,z);
+ const winMat=(c,cols,rows)=>{const cv=document.createElement('canvas');cv.width=64;cv.height=128;const g=cv.getContext('2d');g.fillStyle=c;g.fillRect(0,0,64,128);
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){g.fillStyle=Math.random()<.65?'#ffe9a8':'#3a4a6a';g.fillRect(4+i*(56/cols),6+j*(116/rows),56/cols-5,116/rows-5)}const t=new T.CanvasTexture(cv);return new T.MeshStandardMaterial({map:t,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.25,flatShading:true})};
+ const tower=(x,z,w,h,c,roof)=>{const m=add(new T.BoxGeometry(w,h,w),winMat(c,3,Math.max(3,Math.round(h*2))),x,h/2,z);box(w+.1,.12,w+.1,0x2a2340,x,z,h);if(roof)roof(x,z,h);return m};
+ const tree=(x,z,s)=>{s=s||1;cyl(.05*s,.07*s,.3*s,0x5a3a22,x,z,0,6);add(new T.ConeGeometry(.28*s,.6*s,7),M(0x2f8a4a),x,.55*s,z)};
+ const sign=(txt,col)=>{const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.fillStyle=col;g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 40px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,34);return new T.MeshBasicMaterial({map:new T.CanvasTexture(cv)})};
+ function landmark(name,x,z){
+  switch(name){
+   case'Banque centrale':{box(2,1,1.4,0xe9e2d0,x,z);for(let i=0;i<5;i++)cyl(.08,.08,.9,0xffffff,x-.8+i*.4,z+.75,.05,8);const p=add(new T.ConeGeometry(1.25,.5,4),M(0xd9cfb8),x,1.25,z+.1);p.rotation.y=Math.PI/4;p.scale.set(1.15,1,.75);box(.5,.12,.06,0xf5b700,x,z+.78,1.05);break}
+   case'Tour Horizon':{tower(x,z,1,4.6,'#2a5aa8',(x,z,h)=>{cyl(.04,.04,.9,0x16161c,x,z,h,6);const b=add(new T.SphereGeometry(.09,8,6),M(0xff3030,{emissive:0xff2020,emissiveIntensity:1.5}),x,h+.95,z);anim.push(t=>b.material.emissiveIntensity=t%1<.5?2:.2)});break}
+   case'Port':case'Docks':{const cc=[0xd62828,0x2a6fdb,0x2bb673,0xf2b705,0xff7a1a];for(let i=0;i<6;i++)box(.9,.4,.4,cc[i%5],x-.9+(i%3)*.95,z-.3+Math.floor(i/3)*.5,0);
+    if(name==='Port'){const cr=new T.Group();cr.position.set(x+1.2,0,z-.6);root.add(cr);add(new T.BoxGeometry(.12,2.2,.12),M(0xf2b705),0,1.1,0,cr);const arm=add(new T.BoxGeometry(1.8,.1,.1),M(0xf2b705),.6,2.2,0,cr);anim.push(t=>cr.rotation.y=Math.sin(t*.4)*.8)}
+    else{box(1.6,.7,1,0x8a7f6e,x+.2,z+.8);const r=add(new T.CylinderGeometry(.55,.55,1.6,12,1,false,0,Math.PI),M(0x6b6255),x+.2,.7,z+.8);r.rotation.z=Math.PI/2}break}
+   case'Prison de Ferrac':{for(const [dx,dz,w,d] of [[0,-1,2.4,.15],[0,1,2.4,.15],[-1.2,0,.15,2],[1.2,0,.15,2]])box(w,.6,d,0x7a7a86,x+dx,z+dz);box(1.2,.9,1,0x9a9aa6,x,z);for(const [dx,dz] of [[-1.2,-1],[1.2,-1],[-1.2,1],[1.2,1]]){cyl(.15,.17,1.1,0x6a6a76,x+dx,z+dz,0,8);add(new T.ConeGeometry(.22,.3,8),M(0x3a3a46),x+dx,1.25,z+dz)}break}
+   case'Station de métro':{box(1.2,.5,.8,0x3a3a46,x,z);const s=add(new T.PlaneGeometry(.7,.35),sign('M','#e63946'),x,.85,z+.41);s.castShadow=false;cyl(.04,.04,.6,0x16161c,x-.5,z+.45,0,6);break}
+   case'Centrale électrique':{for(const dx of[-.6,.6]){const g=new T.LatheGeometry([[.6,0],[.5,.6],[.38,1.1],[.45,1.6]].map(p=>new T.Vector2(p[0],p[1])),16);add(g,M(0xd9d2c2),x+dx,0,z)}cyl(.12,.15,2.2,0xb5563f,x,z-.8,0,8);
+    const sm=[];for(let i=0;i<4;i++){const p=add(new T.SphereGeometry(.18,8,6),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.6}),x,2.3,z-.8);p.castShadow=false;sm.push(p)}anim.push(t=>sm.forEach((p,i)=>{const k=(t*.3+i/4)%1;p.position.y=2.3+k*1.5;p.scale.setScalar(.6+k*1.5);p.material.opacity=.6*(1-k)}));
+    const b=add(new T.OctahedronGeometry(.18),M(0xffe14d,{emissive:0xffcc00,emissiveIntensity:1}),x+1.1,.6,z+.4);anim.push(t=>{b.rotation.y=t*2;b.position.y=.6+Math.sin(t*3)*.08});break}
+   case'Mairie':{box(2.2,1,1.2,0xe9e2d0,x,z);box(.6,1.4,.6,0xd9cfb8,x,z,1);add(new T.SphereGeometry(.38,16,10,0,Math.PI*2,0,Math.PI/2),M(0x4f8fe6),x,2.4,z);const ck=add(new T.CircleGeometry(.18,16),M(0xffffff),x,1.8,z+.31);ck.castShadow=false;cyl(.02,.02,.5,0x16161c,x,z,2.75,6);box(.3,.18,.02,0xe63946,x+.15,z,3.05);break}
+   case'Autoroute':{for(let i=-3;i<=3;i++){const s=box(.9,.08,.2,0x6a6a76,x+i*.1,z+i*.9,.6);s.rotation.y=-.1}for(let i=-3;i<=3;i+=2)cyl(.08,.08,.6,0x8a8a96,x+i*.1,z+i*.9,0,6);break}
+   case'Collines du Nord':{for(const [dx,dz,r] of [[-.8,0,1.1],[.6,-.3,.9],[0,.5,.7]]){const h=add(new T.SphereGeometry(r,12,8,0,Math.PI*2,0,Math.PI/2),M(0x6fb85a),x+dx,0,z+dz);h.scale.y=.6}
+    add(new T.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI/2),M(0xf3efe4),x+.6,.5,z-.3);box(.25,.25,.25,0xf3efe4,x+.6,z-.3,.3);tree(x-1.4,z+.6);tree(x+1.3,z+.4);break}
+   case'Laboratoire':{box(1.6,.6,1.1,0xd9e4ee,x,z);add(new T.SphereGeometry(.5,16,10,0,Math.PI*2,0,Math.PI/2),M(0x9fe8ff,{transparent:true,opacity:.75,metalness:.4}),x+.2,.6,z);const an=new T.Group();an.position.set(x-.5,.6,z);root.add(an);
+    const dish=add(new T.SphereGeometry(.28,12,8,0,Math.PI*2,0,Math.PI/2.5),M(0xffffff,{side:T.DoubleSide}),0,.75,0,an);dish.rotation.x=Math.PI*.7;add(new T.CylinderGeometry(.03,.03,.7,6),M(0x16161c),0,.35,0,an);anim.push(t=>an.rotation.y=t*.6);break}
+   case'Vieux quartier':{const rc=[0xb5563f,0x8a5a3a,0x6b8fbf,0x7b9f5a];for(let i=0;i<6;i++){const dx=-1+(i%3),dz=-.4+Math.floor(i/3)*.9;box(.6,.5,.6,[0xe0cfae,0xd9c09a,0xe8dcc6][i%3],x+dx,z+dz);const r=add(new T.ConeGeometry(.5,.35,4),M(rc[i%4]),x+dx,.67,z+dz);r.rotation.y=Math.PI/4}break}
+   case'Pont suspendu':{const d=add(new T.BoxGeometry(.6,.12,3.4),M(0xc1121f),x,.5,z);for(const dz of[-1.1,1.1]){for(const dx of[-.28,.28])cyl(.06,.06,1.6,0xc1121f,x+dx,z+dz,0,6);box(.62,.1,.1,0xc1121f,x,z+dz,1.55)}
+    for(const dx of[-.28,.28]){const c=new T.CatmullRomCurve3([new T.Vector3(x+dx,1.6,z-1.7),new T.Vector3(x+dx,1.6,z-1.1),new T.Vector3(x+dx,.75,z),new T.Vector3(x+dx,1.6,z+1.1),new T.Vector3(x+dx,1.6,z+1.7)]);add(new T.TubeGeometry(c,24,.025,5),M(0x16161c),0,0,0)}break}
+   case'Musée':{box(1.8,.7,1.2,0xefe6d2,x,z);for(let i=0;i<4;i++)cyl(.07,.07,.6,0xffffff,x-.6+i*.4,z+.65,.05,8);const py=add(new T.ConeGeometry(.55,.6,4),M(0x9fd8ff,{transparent:true,opacity:.8,metalness:.5}),x,1,z);py.rotation.y=Math.PI/4;break}
+   default:box(1,1,1,0xc9bfae,x,z)}}
+ function build(){const map=$('map');map.innerHTML='';map.classList.add('map3d');
+  try{rd=new T.WebGLRenderer({antialias:true,alpha:false});}catch(e){return false}
+  rd.setPixelRatio(Math.min(2,window.devicePixelRatio||1));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;rd.outputEncoding=T.sRGBEncoding;
+  sc=new T.Scene();sc.background=new T.Color(0x8ec8ea);sc.fog=new T.Fog(0x8ec8ea,60,150);root=new T.Group();sc.add(root);
+  cam=new T.PerspectiveCamera(36,1.7,.1,400);
+  sc.add(new T.HemisphereLight(0xdfeaff,0x7a6a4a,.55));const sun=new T.DirectionalLight(0xfff1d6,.85);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-24,right:24,top:16,bottom:-16,far:70});sc.add(sun);
+  // sol, mer, rivière, routes
+  const gr=add(new T.PlaneGeometry(44,28),M(0xcfc0a0,{flatShading:false}),0,0,0);{const out=add(new T.PlaneGeometry(240,240),M(0x8fbf6a,{flatShading:false}),0,-.02,0);out.rotation.x=-Math.PI/2;out.castShadow=false;const os=add(new T.PlaneGeometry(120,240),M(0x4fb3e0,{flatShading:false,metalness:.3,roughness:.3}),70,-.01,0);os.rotation.x=-Math.PI/2;os.castShadow=false}gr.rotation.x=-Math.PI/2;
+  const water=M(0x4fb3e0,{transparent:true,opacity:.92,metalness:.3,roughness:.25});
+  const sea=new T.Shape();[[600,0],[800,0],[800,460],[560,460],[600,400],[590,330],[620,280],[650,230],[600,140]].forEach(([a,b],i)=>{const [x,z]=W(a,b);i?sea.lineTo(x,-z):sea.moveTo(x,-z)});
+  const sm=add(new T.ShapeGeometry(sea),water,0,.02,0);sm.rotation.x=-Math.PI/2;sm.receiveShadow=true;sm.castShadow=false;
+  const riv=new T.Shape();[[0,290],[120,270],[220,300],[330,280],[420,262],[500,250],[600,250],[600,232],[500,232],[420,244],[330,262],[220,282],[120,252],[0,272]].forEach(([a,b],i)=>{const [x,z]=W(a,b);i?riv.lineTo(x,-z):riv.moveTo(x,-z)});
+  const rv=add(new T.ShapeGeometry(riv),water,0,.03,0);rv.rotation.x=-Math.PI/2;rv.castShadow=false;anim.push(t=>{water.opacity=.88+Math.sin(t*2)*.04});
+  const road=M(0x5a5a66,{flatShading:false});const roads=[[110,230,590,230],[330,20,330,440],[110,120,560,120],[110,360,560,360],[450,60,450,300]];
+  for(const [a,b,c,d] of roads){const [x1,z1]=W(a,b),[x2,z2]=W(c,d),len=Math.hypot(x2-x1,z2-z1),r=add(new T.BoxGeometry(x1===x2?.45:len,.04,x1===x2?len:.45),road,(x1+x2)/2,.03,(z1+z2)/2);r.castShadow=false;
+   for(let k=0;k<2;k++){const car=add(new T.BoxGeometry(.3,.16,.18),M([0xe63946,0xf2b705,0x2a6fdb,0xffffff][Math.floor(Math.random()*4)]),0,.12,0);cars.push({o:car,x1,z1,x2,z2,p:Math.random(),v:.03+Math.random()*.04,dir:k?1:-1})}}
+  // parcs
+  {const [x,z]=W(230,55);const p=add(new T.CylinderGeometry(1,1,.05,24),M(0x9fd18b),x,.03,z);p.scale.set(4,1,1.7);for(let i=0;i<9;i++)tree(x+(Math.random()-.5)*6,z+(Math.random()-.5)*2.4,.9+Math.random()*.5)}
+  {const [x,z]=W(515,322);box(3.5,.05,2.2,0x9fd18b,x,z);for(let i=0;i<4;i++)tree(x-1.2+i*.8,z+(i%2?.5:-.5))}
+  // îlots d'immeubles
+  const blocks=[[150,130,90,70],[270,150,70,90],[350,140,60,50],[430,140,80,60],[400,200,60,60],[300,200,60,80],[190,250,80,60],[220,370,90,60],[470,40,100,70],[80,60,80,60],[140,300,70,60]];
+  const cols=['#6a5a8a','#4d6a90','#8a6b5b','#5b8a7b','#9a7a4a','#7a8aa0','#b0705a'];
+  const LM=[...DIST.map(d=>{const p=Object.values(PLACE).find(q=>q[2]===d);return W(p[0],p[1])}),W(372,300)];
+  for(const [bx,by,bw,bh] of blocks){const [x0,z0]=W(bx,by),w=bw/20,d=bh/20;const n=Math.max(1,Math.round(w*d/1.4));for(let i=0;i<n;i++){const ww=Math.min(w,d)*(.35+Math.random()*.25),h=.6+Math.random()*2.2,x=x0+ww/2+Math.random()*(w-ww),z=z0+ww/2+Math.random()*(d-ww);if(LM.some(([lx,lz])=>Math.hypot(lx-x,lz-z)<1.9))continue;tower(x,z,ww,h,cols[Math.floor(Math.random()*cols.length)])}}
+  // monuments + disques de quartier
+  for(const d of DIST){const p=Object.values(PLACE).find(q=>q[2]===d);const [x,z]=W(p[0],p[1]);landmark(d,x,z);
+   const dm=new T.Mesh(new T.CircleGeometry(1.9,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));dm.rotation.x=-Math.PI/2;dm.position.set(x,.05,z);root.add(dm);disc[d]=dm}
+  // QG de l'agence
+  {const [x,z]=W(372,300);const qg=tower(x,z,1.1,5.2,'#2a6fdb');add(new T.CylinderGeometry(.6,.6,.12,6),M(0xf5b700,{emissive:0x8a5a00,emissiveIntensity:.6}),x,5.35,z);
+   const b=add(new T.ConeGeometry(.5,6,16,1,true),new T.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}),x,8.4,z);b.castShadow=false;anim.push(t=>{b.rotation.z=Math.sin(t*.7)*.35})}
+  map.appendChild(rd.domElement);ov=document.createElement('div');ov.className='m3ov';map.appendChild(ov);pinsEl=document.createElement('div');pinsEl.className='m3pins';ov.appendChild(pinsEl);
+  const el=rd.domElement;el.style.touchAction='pan-y';
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y0:yawT}});window.addEventListener('pointerup',()=>drag=null);
+  el.addEventListener('pointermove',e=>{if(drag)yawT=Math.max(-.9,Math.min(.9,drag.y0+(e.clientX-drag.x)*.006))});
+  new ResizeObserver(resize).observe(map);resize();ok=true;loop(0);return true}
+ function resize(){if(!rd)return;const w=$('map').clientWidth||600,h=Math.round(w*(w<520?.95:.62));rd.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();ov.style.height=h+'px'}
+ const pinPos=[];
+ function setPins(html,pos){pinsEl.innerHTML=html;pinPos.length=0;pos.forEach(p=>pinPos.push(p))}
+ function loop(now){raf=requestAnimationFrame(loop);if($('v-missions').hidden)return;const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!drag)yawT*=.995;yaw+=(yawT-yaw)*.08;const sway=Math.sin(t*.12)*.12;const R=w=>w<520;const narrow=($('map').clientWidth||600)<520;
+  const a=yaw+sway,hh=Math.atan(Math.tan(18*Math.PI/180)*cam.aspect),D=(narrow?15.5:18)/Math.tan(hh),pit=narrow?1.12:.92;cam.position.set(Math.sin(a)*D*Math.cos(pit),D*Math.sin(pit),Math.cos(a)*D*Math.cos(pit));cam.lookAt(0,0,narrow?0:.6);
+  anim.forEach(f=>f(t));for(const c of cars){c.p=(c.p+c.v*dt*(c.dir))%1;if(c.p<0)c.p+=1;c.o.position.set(c.x1+(c.x2-c.x1)*c.p,.12,c.z1+(c.z2-c.z1)*c.p);c.o.rotation.y=c.x1===c.x2?Math.PI/2:0}
+  rd.render(sc,cam);
+  const w=rd.domElement.clientWidth,h=rd.domElement.clientHeight,v=new T.Vector3();pinsEl.childNodes.forEach((n,i)=>{const p=pinPos[i];if(!p)return;v.set(p[0],p[1],p[2]).project(cam);n.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px)`})}
+ function update(){if(!ok&&!build())return false;
+  for(const d of DIST){const c=crimeOf(d),m=disc[d];if(m)m.material.color.set(crimeCol(c))}
+  const used={},pos=[],items=[];const at=n=>{const p=placeOfName(n)||[400,230,'Ville'],k=p[2];used[k]=(used[k]||0)+1;const [x,z]=W(p[0],p[1]),o=(used[k]-1)*.9;return{x:x+o,z:z-o*.3,nm:used[k]>1?'':p[2]}};
+  for(const m of S.missions){const q=at(m.name),c=m.ev?'#8e44ad':TCOL[(m.k||1)-1];pos.push([q.x,2.6,q.z]);
+   items.push(`<button class="m3pin" data-open="${m.id}" style="--c:${c}" aria-label="Préparer : ${esc(m.name)}"><span class="m3p"><svg viewBox="-16 -30 32 36" width="34" height="38"><path d="M0 4 C-12 -8 -12 -26 0 -26 C12 -26 12 -8 0 4Z" fill="${c}" stroke="#16161c" stroke-width="2.5"/><text y="-11" text-anchor="middle" class="pt">${m.ev?'★':'!'}</text></svg></span>${m.ev?`<em data-end="${m.exp}"></em>`:''}${q.nm?`<small>${esc(q.nm)}</small>`:''}</button>`)}
+  for(const a of (S.active||[])){const q=at(a.name),team=teamOf(a.team),f=Math.min(1,Math.max(0,1-(a.end-Date.now())/(a.t*1000)));pos.push([q.x,2.6,q.z]);
+   items.push(`<button class="m3pin act" data-goto="mis-${a.id}" aria-label="${esc(a.name)} en cours"><svg viewBox="-20 -20 40 40" width="40" height="40"><circle r="17" fill="#fff" stroke="#16161c" stroke-width="2.5"/><circle r="13" fill="none" stroke="#2a6fdb" stroke-width="5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-f*100}" data-arc="${a.end}" data-t="${a.t}" transform="rotate(-90)"/>${team.slice(0,3).map((h,i)=>`<circle cx="${-8+i*8}" r="5" fill="${POW[h.power].c}" stroke="#16161c" stroke-width="1.5"/>`).join('')}</svg>${q.nm?`<small>${esc(q.nm)}</small>`:''}</button>`)}
+  {const [x,z]=W(372,300);pos.push([x,0,z+1]);items.push('<span class="m3qg">Ton QG</span>')}
+  for(const d of secured()){const p=Object.values(PLACE).find(q=>q[2]===d),[x,z]=W(p[0],p[1]);pos.push([x+1.3,1.6,z-1]);items.push('<span class="m3sec" title="Quartier sécurisé">🛡</span>')}
+  setPins(items.join(''),pos);return true}
+ return{update,get ok(){return ok}}})();
+
 /* ---------- écran titre ---------- */
 function splash(){const has=!!S.power,sp=document.createElement('div');sp.id='splash';
  const hero=has?figure(POW[S.power].c,0,lookEq({name:S.name,power:S.power},'me')):'';
@@ -1680,6 +1784,10 @@ function autoResolve(){const now=Date.now(),done=(S.active||[]).filter(a=>now>=a
 let openMid=null;
 function openMission(id){const m=S.missions.find(x=>x.id===id);if(!m)return;openMid=id;modal('');renderMissions();$('mc').classList.add('miscard')}
 function renderMap(){
+ if(window.THREE&&!S.map2d){try{if(CITY.update()){renderLegend();return}}catch(e){console.warn(e)}}
+ renderMap2d()}
+function renderLegend(){renderMap2d(true)}
+function renderMap2d(legOnly){
  const Z=($('map').clientWidth||800)<520?1.8:1,used={},pos=n=>{const p=placeOfName(n)||[400,230,'Ville'],k=p[2];used[k]=(used[k]||0)+1;const o=(used[k]-1)*26*Z;return[p[0]+o,p[1]-o*.4,used[k]>1||Z>1?'':p[2]]};
  const blocks=[[150,130,90,70],[270,150,70,90],[350,140,60,50],[430,140,80,60],[400,200,60,60],[300,200,60,80],[190,250,80,60],[220,370,90,60],[470,40,100,70],[80,60,80,60],[140,300,70,60]];
  const zones=DIST.map(d=>{const p=Object.values(PLACE).find(q=>q[2]===d),c=crimeOf(d);return`<circle cx="${p[0]}" cy="${p[1]}" r="${34}" fill="${crimeCol(c)}" opacity=".28"><title>${esc(d)} · criminalité ${Math.round(c)} %${c<20?' · sécurisé':''}</title></circle>${c<20?`<text x="${p[0]+22}" y="${p[1]-20}" class="pt" style="font-size:15px">🛡</text>`:''}`}).join('');
@@ -1692,7 +1800,7 @@ function renderMap(){
    <circle r="17" fill="#fff" stroke="#16161c" stroke-width="2.5"/><circle r="13" fill="none" stroke="#2a6fdb" stroke-width="5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-f*100}" data-arc="${a.end}" data-t="${a.t}" transform="rotate(-90)"/>
    ${team.slice(0,3).map((h,i)=>`<circle cx="${-8+i*8}" cy="0" r="5" fill="${POW[h.power].c}" stroke="#16161c" stroke-width="1.5"/>`).join('')}
    ${nm?`<text y="30" text-anchor="middle" class="pl">${esc(nm)}</text>`:''}</g>`}).join('');
- $('map').innerHTML=`<svg viewBox="0 0 800 460" role="img" aria-label="Carte de la ville avec les missions">
+ if(!legOnly)$('map').innerHTML=`<svg viewBox="0 0 800 460" role="img" aria-label="Carte de la ville avec les missions">
   <rect width="800" height="460" fill="#e7dfcf"/>
   <path d="M600 0 L800 0 L800 460 L560 460 C600 400 590 330 620 280 C650 230 600 140 600 0Z" fill="#7ec8e3"/>
   <path d="M0 290 C120 270 220 300 330 280 C420 262 500 250 600 250 L600 232 C500 232 420 244 330 262 C220 282 120 252 0 272Z" fill="#7ec8e3"/>
@@ -1705,8 +1813,8 @@ function renderMap(){
   <g fill="#8a7f6e" stroke="#16161c" stroke-width="2"><rect x="620" y="285" width="60" height="22"/><rect x="660" y="360" width="80" height="26"/><rect x="690" y="330" width="40" height="18"/></g>
   <g transform="translate(372 300)"><path d="M-12 30 L-8 -22 L8 -22 L12 30Z" fill="#4f8fe6" stroke="#16161c" stroke-width="2.5"/><ellipse cy="-24" rx="14" ry="4" fill="#e9e4da" stroke="#16161c" stroke-width="2"/>
    <path d="M0 -6 L6 -3 L6 4 L0 7 L-6 4 L-6 -3Z" fill="#f5b700" stroke="#16161c" stroke-width="1.5"/><text y="46" text-anchor="middle" class="pl">Ton QG</text></g>
-  ${pins}${act}</svg>
-  <div class="mapleg"><span><i style="background:#2bb673"></i>Facile</span><span><i style="background:#f2b705"></i>Sérieuse</span><span><i style="background:#ff7a1a"></i>Difficile</span><span><i style="background:#e63946"></i>Extrême</span><span><i style="background:#fff;border-color:#2a6fdb;border-width:3px"></i>Mission en cours</span><span><i style="background:#8e44ad"></i>Événement ★</span></div>
+  ${pins}${act}</svg>`;
+ $('mapLeg').innerHTML=`  <div class="mapleg"><span><i style="background:#2bb673"></i>Facile</span><span><i style="background:#f2b705"></i>Sérieuse</span><span><i style="background:#ff7a1a"></i>Difficile</span><span><i style="background:#e63946"></i>Extrême</span><span><i style="background:#fff;border-color:#2a6fdb;border-width:3px"></i>Mission en cours</span><span><i style="background:#8e44ad"></i>Événement ★</span></div>
   <div class="mapleg" style="border-top:0;padding-top:0"><span>🛡 Quartiers sécurisés : <b>${secured().length} / ${DIST.length}</b> · +${V(passive())} par seconde</span><span>Zones : <i style="background:#2bb673"></i>calme <i style="background:#f2b705"></i><i style="background:#ff7a1a"></i><i style="background:#e63946"></i>dangereux</span></div>`}
 const REST=[15,30,60,120];
 const restFor=(k,ev,ok)=>Math.round(REST[Math.min(3,Math.max(0,k-1))]*(ev?1.5:1)*(ok?1:1.5)*restMul());
