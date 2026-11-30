@@ -1191,7 +1191,7 @@ const myDmg=()=>(1+synB('dmg'))*MS()*(albDone()?1.1:1)*(4+(S.atk-1)*3)*(has('for
 const allyDmg=()=>resting().reduce((a,h)=>a+allyOf(h),0);
 const dmg=()=>myDmg()+allyDmg();
 const maxHp=()=>(wkOn('fragile')?.7:1)*(1+synB('hp'))*MS()*(30+(S.hp-1)*16)*G()*LV()*(has('metal')?1.5:1)*PR()*(1+0.05*TL('robust'))*(1+eqBonus('me').hp/100);
-const atkEvery=()=>(has('vitesse')?0.6:1)/(1+0.04*TL('frenzy')+synB('spd'));
+const atkEvery=()=>(has('vitesse')?0.6:1)/(1+0.04*TL('frenzy')+synB('spd')+0.05*(S.spd||0));
 const VT={troll:{skin:'#7d8f6a',sc:1.22,w:'club'},gob:{skin:'#6fae3a',sc:.8,w:'dagger'},orc:{skin:'#5e8c3a',sc:1.08,w:'axe'},skel:{skin:'#e8e2cc',sc:.95,w:'sword'},wolf:{skin:'#6b5a4a',sc:1.1,w:null},golem:{skin:'#8a8270',sc:1.25,w:null},
  dracula:{skin:'#e6e2f0',sc:1.05,w:null,suitSleeves:1},frank:{skin:'#a8b39a',sc:1.25,w:null},meduse:{skin:'#8fcf9f',sc:1,w:'staff',suitSleeves:1},mino:{skin:'#6b4a2f',sc:1.3,w:'bigaxe'},hyde:{skin:'#d8c3a5',sc:1.25,w:null},moriarty:{skin:'#efd9c0',sc:1.05,w:'cane',suitSleeves:1},snow:{skin:'#f4f8ff',sc:1.15,w:null},entropie:{skin:'#d9d2ee',sc:1.2,w:'staff',suitSleeves:1}};
 const CRE=[['Troll des égouts','troll'],['Gobelin voleur','gob'],['Orque mercenaire','orc'],['Squelette guerrier','skel'],['Loup-garou','wolf'],['Golem de pierre','golem'],['Gobelin artificier','gob'],['Troll des ponts','troll'],['Orque berserker','orc'],['Squelette archer','skel']];
@@ -1220,7 +1220,7 @@ const rar=h=>RAR[h.r||0];
 const rollRar=()=>{let x=Math.random()*100;for(let i=0;i<RAR.length;i++){x-=RAR[i].p;if(x<0)return i}return 0};
 const allyOf=h=>aptAtk(h)*aptSpd(h)*(1+synB('dmg'))*h.lvl*2*G()*rar(h).m*STAR(h)*PR()*(1+0.08*TL('lead'))*(1+eqBonus(h.id).dmg/100);
 const heroStr=h=>aptAtk(h)*(1+.05*(h.insp||0))*h.lvl*12*(1+S.gear*0.25)*(h.power===S.power?1.2:1)*rar(h).m*STAR(h)*(1+eqBonus(h.id).dmg/100);
-const costAt={atk:l=>15*1.5**(l-1),hp:l=>15*1.45**(l-1),regen:l=>25*1.6**l};
+const costAt={atk:l=>15*1.5**(l-1),hp:l=>15*1.45**(l-1),regen:l=>25*1.6**l,spd:l=>40*1.65**l};
 const regenPct=()=>0.4*(S.regen||0)+0.3*TL('regen2');
 const cost={atk:()=>costAt.atk(S.atk),hp:()=>costAt.hp(S.hp),regen:()=>costAt.regen(S.regen||0)};
 function bulk(fn,lvl){const m=S.buy||1;let n=0,tot=0;
@@ -1503,6 +1503,7 @@ function renderSolo(){
  const ups=[
   ['atk','Puissance',`Plus de dégâts à chaque coup`],
   ['hp','Vie',`Plus de points de vie`],
+  ['spd','Vitesse',`${S.spd?'+'+(S.spd*5)+' % de coups par seconde':'Frappe plus souvent'} (+5 % par niveau)`],
   ['regen','Régénération',`${String(regenPct().toFixed(1)).replace('.',',')} % de PV récupérés par seconde, pour toi et ton escouade`]];
  $('ups').innerHTML=ups.map(([k,n,d])=>{const b=bulk(costAt[k],S[k]);return`<div class="up"><div class="uph"><h3>${n}</h3><span class="ulv">Niv. ${S[k]||0}</span></div><p>${d}</p><button class="btn alt" data-up="${k}" data-n="${b.n}" data-cost="${Math.ceil(b.tot)}">Améliorer${buyLbl(b)}</button></div>`}).join('');
  $('buy1').innerHTML=buyBar();
@@ -2528,7 +2529,7 @@ setInterval(()=>{
   save()}
 },200);
 
-S.tal=S.tal||{};for(const k in S.tal){const t=TAL.find(x=>x.k===k);if(!t)delete S.tal[k];else S.tal[k]=Math.min(t.max,S.tal[k])}
+S.spd=S.spd||0;S.tal=S.tal||{};for(const k in S.tal){const t=TAL.find(x=>x.k===k);if(!t)delete S.tal[k];else S.tal[k]=Math.min(t.max,S.tal[k])}
 wake();
 if(S.power){newDay()}
 splash();
