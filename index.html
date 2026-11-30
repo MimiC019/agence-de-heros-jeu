@@ -400,6 +400,9 @@ nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
 .lockc{display:flex;gap:12px;align-items:center;opacity:.92}.lockc .lki{font-size:34px;filter:grayscale(.2)}.lockc>div{flex:1;display:flex;flex-direction:column;gap:2px}.lockc b{font:400 22px Bangers,Impact,sans-serif;letter-spacing:.5px}.lockc small{font-weight:700;color:var(--soft)}.lockc .lkw{color:var(--ink)}.lockc .prog{margin-top:4px}
 .card.locked{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 12px,color-mix(in srgb,var(--line) 6%,transparent) 12px 24px),var(--panel)}
 nav.tabs button:disabled{opacity:.45;filter:grayscale(.7)}
+.aptm{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.aptm span{border:2px solid var(--line);border-radius:99px;padding:0 6px;font-size:12px;display:flex;gap:2px;align-items:center}.aptm b{font-size:12px}
+.aptl{display:flex;flex-direction:column;gap:6px}.apt{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 8px}.apt .ai{font-size:24px}.apt .ab{flex:1;display:flex;flex-direction:column}.apt .ab em{font-style:normal;color:var(--soft);font-size:13px}.apt small{font-weight:700;color:var(--soft);font-size:12px}
+.adots{display:flex;gap:3px;margin-top:3px;align-items:center}.adots i{width:10px;height:10px;border-radius:50%;background:#2a6fdb;border:1.5px solid #16161c}.adots i.b{background:var(--rc,#9a9a9a)}.adots span{font-size:11px;font-weight:800}.apt .btn{font-size:13px;padding:5px 9px;white-space:nowrap}
 .modal{position:fixed;inset:0;background:rgba(10,10,15,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal[hidden]{display:none}.modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0}
 .powers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
@@ -1047,6 +1050,16 @@ function lockCards(list){for(const [id,k] of list){const el=$(id);if(!el)continu
 function checkUnlocks(){if(!S.power)return;const now=Object.keys(UNL).filter(unl);if(!S.unlSeen){S.unlSeen=now;return}
  const nw=now.filter(k=>!S.unlSeen.includes(k));if(!nw.length)return;S.unlSeen=[...S.unlSeen,...nw];renderTabs();
  nw.forEach((k,i)=>setTimeout(()=>{const u=UNL[k];boom('NOUVEAU : '+u.n.toUpperCase()+' !','#2bb673','30%',1);sfx('lvl');toast(`🔓 <b>Débloqué : ${u.i} ${u.n}</b> · ${u.d}`)},i*1800));renderAll()}
+
+/* ---------- aptitudes des héros recrutés ---------- */
+const APT={pv:{n:'Santé',i:'❤️',d:l=>`+${(l-1)*10} % de PV`},atk:{n:'Puissance',i:'💪',d:l=>`+${(l-1)*10} % de dégâts et de force en mission`},spd:{n:'Vitesse',i:'⚡',d:l=>`+${(l-1)*6} % de coups par seconde`},reg:{n:'Régénération',i:'💚',d:l=>`${(l*0.25).toFixed(2).replace('.',',')} % de PV par seconde`}};
+const APT_BASE=[1,2,3,4,6],APT_MAX=25;
+const aptL=(h,k)=>APT_BASE[h.r||0]+((h.apt||{})[k]||0);
+const aptCost=(h,k)=>Math.ceil(ecoBase()*12*1.32**((h.apt||{})[k]||0)*rar(h).cost);
+const aptPv=h=>1+.1*(aptL(h,'pv')-1),aptAtk=h=>1+.1*(aptL(h,'atk')-1),aptSpd=h=>1+.06*(aptL(h,'spd')-1),aptReg=h=>aptL(h,'reg')*.25;
+const aptMini=h=>`<div class="aptm">${Object.entries(APT).map(([k,a])=>`<span title="${a.n}">${a.i}<b>${aptL(h,k)}</b></span>`).join('')}</div>`;
+function aptBlock(h){return`<h3 style="margin:12px 0 6px">Aptitudes</h3><div class="aptl">${Object.entries(APT).map(([k,a])=>{const l=aptL(h,k),up=(h.apt||{})[k]||0,c=aptCost(h,k),mx=up>=APT_MAX,base=APT_BASE[h.r||0];
+ return`<div class="apt"><span class="ai">${a.i}</span><div class="ab"><b>${a.n} <em>niv. ${l}</em></b><small>${a.d(l)} · base ${rar(h).n.toLowerCase()} : ${base}</small><div class="adots">${Array.from({length:Math.min(12,l)},(_,i)=>`<i class="${i<base?'b':''}"></i>`).join('')}${l>12?`<span>+${l-12}</span>`:''}</div></div>${mx?'<span class="meta">Max</span>':`<button class="btn" data-apt="${h.id}:${k}" data-cost="${c}" ${S.cr<c?'disabled':''}>+1 · ${V(c)}</button>`}</div>`}).join('')}</div>`}
 /* ---------- écran titre ---------- */
 function splash(){const has=!!S.power,sp=document.createElement('div');sp.id='splash';
  const hero=has?figure(POW[S.power].c,0,lookEq({name:S.name,power:S.power},'me')):'';
@@ -1142,7 +1155,7 @@ function eqBonus(who){const e=eqOf(who),b={dmg:0,hp:0,en:0};for(const sl in e){c
  if(sl==='gants')b.dmg+=it.v;else if(sl==='cape')b.hp+=it.v;else if(sl==='masque'){b.dmg+=it.v/2;b.hp+=it.v/2}else b.en+=it.v}if(who==='me'){const pt=petOf();if(pt)for(const k in pt.b)if(k in b)b[k]+=pt.b[k]}for(const {s:st,n} of setsOf(who)){const x=n>=4?st.b4:n>=2?st.b2:null;if(x)for(const k in x)b[k]+=x[k]}return b}
 const holderOf=id=>{if(Object.values(S.eq||{}).includes(id))return'me';const h=S.heroes.find(h=>Object.values(h.eq||{}).includes(id));return h?h.id:null};
 const tired=h=>h.rest&&h.rest>Date.now();
-const allyHp=h=>maxHp()*(0.3+h.lvl*0.05)*RAR[h.r||0].m*STAR(h)*(1+eqBonus(h.id).hp/100);
+const allyHp=h=>aptPv(h)*maxHp()*(0.3+h.lvl*0.05)*RAR[h.r||0].m*STAR(h)*(1+eqBonus(h.id).hp/100);
 const hpOf=h=>{if(h.hp==null||h.hp>allyHp(h))h.hp=allyHp(h);return h.hp};
 function wake(){for(const h of S.heroes)if(h.ko&&!tired(h)){h.ko=0;h.hp=allyHp(h)}}
 const onPost=h=>Object.values(S.posts||{}).some(a=>a.includes(h.id));
@@ -1205,8 +1218,8 @@ const isBoss=()=>(S.foes||[]).some(f=>f.boss);
 const RAR=[{n:'Commun',c:'#9a9a9a',m:1,cost:1,p:50},{n:'Rare',c:'#2bb673',m:1.25,cost:1.4,p:28},{n:'Super rare',c:'#2a6fdb',m:1.6,cost:2,p:14},{n:'Épique',c:'#8e44ad',m:2.1,cost:3,p:6},{n:'Légendaire',c:'#f5b700',m:3,cost:5,p:2}];
 const rar=h=>RAR[h.r||0];
 const rollRar=()=>{let x=Math.random()*100;for(let i=0;i<RAR.length;i++){x-=RAR[i].p;if(x<0)return i}return 0};
-const allyOf=h=>(1+synB('dmg'))*h.lvl*2*G()*rar(h).m*STAR(h)*PR()*(1+0.08*TL('lead'))*(1+eqBonus(h.id).dmg/100);
-const heroStr=h=>(1+.05*(h.insp||0))*h.lvl*12*(1+S.gear*0.25)*(h.power===S.power?1.2:1)*rar(h).m*STAR(h)*(1+eqBonus(h.id).dmg/100);
+const allyOf=h=>aptAtk(h)*aptSpd(h)*(1+synB('dmg'))*h.lvl*2*G()*rar(h).m*STAR(h)*PR()*(1+0.08*TL('lead'))*(1+eqBonus(h.id).dmg/100);
+const heroStr=h=>aptAtk(h)*(1+.05*(h.insp||0))*h.lvl*12*(1+S.gear*0.25)*(h.power===S.power?1.2:1)*rar(h).m*STAR(h)*(1+eqBonus(h.id).dmg/100);
 const costAt={atk:l=>15*1.5**(l-1),hp:l=>15*1.45**(l-1),regen:l=>25*1.6**l};
 const regenPct=()=>0.4*(S.regen||0)+0.3*TL('regen2');
 const cost={atk:()=>costAt.atk(S.atk),hp:()=>costAt.hp(S.hp),regen:()=>costAt.regen(S.regen||0)};
@@ -1522,6 +1535,7 @@ function heroModal(id){const h=S.heroes.find(x=>x.id===id);if(!h)return;const p=
   <table class="dt"><tr><td>Niveau</td><td>${h.lvl} (${fmt(h.xp||0)} / ${fmt(hxpNeed(h.lvl))} XP)</td></tr><tr><td>Puissance</td><td>💪 ${fmt(heroStr(h))}</td></tr><tr><td>Dégâts au combat</td><td>${fmt(allyOf(h))} par coup</td></tr>
   <tr><td>PV</td><td>${fmt(hpOf(h))} / ${fmt(allyHp(h))}</td></tr><tr><td>Bonus rareté × étoiles</td><td>×${String(R.m).replace('.',',')} × ${String(STAR(h).toFixed(1)).replace('.',',')}</td></tr>
   <tr><td>Contre les ennemis actuels</td><td>${vsTag(h.power)||'—'}</td></tr><tr><td>Missions</td><td>${hist.ok} réussie${hist.ok>1?'s':''} · ${hist.ko} échec${hist.ko>1?'s':''}</td></tr></table></div></div>
+${aptBlock(h)}
   <h3 style="margin:12px 0 6px">Son histoire</h3><div class="hsr">${HSLV.map((lv,i)=>{const ok=h.lvl>=lv,rd=(h.hs||[]).includes(i);return`<button class="btn ${rd?'ghost':''}" data-hst="${h.id}:${i}" ${ok?'':'disabled'}>${ok?(rd?'📘 Relire':'📘 Nouveau !'):'🔒'} Épisode ${i+1}${ok?'':' · niveau '+lv}</button>`}).join('')}${h.insp?`<span class="meta">✨ Inspiré : +${h.insp*5} % de puissance</span>`:''}</div>
   <h3 style="margin:12px 0 6px">Costume</h3><div class="cosr">${COS.map((c,i)=>{const ok=h.lvl>=c.lv,on=(h.cos||0)===i;return`<button class="cosb${on?' on':''}" data-cos="${h.id}:${i}" ${ok?'':'disabled'} aria-pressed="${on}"><span class="hart" data-pw="${h.power}" style="--pc:${p.c}">${figure(p.c,1,look(Object.assign({},h,{cos:i})))}</span><b>${c.n}</b><small>${ok?(on?'Porté':'Choisir'):'🔒 Niveau '+c.lv}</small></button>`}).join('')}</div>
   <h3 style="margin:12px 0 6px">Équipement</h3><div class="slots4">${Object.keys(SLOTS).map(sl=>slotBox(h.id,sl)).join('')}</div>${setLine(h.id)}
@@ -1601,7 +1615,7 @@ function renderHeroes(){
   return`<article class="hcard r${h.r||0}${h.busy?' busy':tired(h)?' tired':''}" data-pw="${h.power}" style="--pc:${p.c};--rc:${R.c}">${HSLV.some((lv,i)=>h.lvl>=lv&&!(h.hs||[]).includes(i))?'<span class="hsnew" title="Nouvel épisode de son histoire">📘</span>':''}<button class="hart hbtn" data-hdet="${h.id}" aria-label="Fiche de ${esc(h.name)}"><div class="lvl"><div><small>NIV</small><b>${h.lvl}</b></div></div><span class="ptag">${p.n}</span>
    ${figure(p.c,1,look(h))}${h.busy?`<span class="ribbon away">En mission · <span data-end="${h.busy.end}"></span></span>`:tired(h)?`<span class="ribbon zz">💤 ${h.ko?'K.O.':'Repos'} · <span data-end="${h.rest}"></span></span>`:st==='combat'?'<span class="ribbon rest">⚔️ Au combat</span>':'<span class="ribbon qg">Au QG</span>'}</button>
    <div class="rband">${R.n}</div><div class="hbody"><h3>${esc(h.name)}</h3><span class="stars" title="Étoiles">${stars(h.st||0)}</span>
-    <div class="hpow"><b>💪 ${fmt(heroStr(h))}</b><span>puissance${st==='combat'?` · +${fmt(allyOf(h))} dégâts`:''}</span></div>
+    <div class="hpow"><b>💪 ${fmt(heroStr(h))}</b><span>puissance${st==='combat'?` · +${fmt(allyOf(h))} dégâts`:''}</span></div>${aptMini(h)}
     <div class="row" style="gap:6px">${h.power===S.power?'<span class="same">Même pouvoir : +20 %</span>':''}${vsTag(h.power)}</div>
     ${avail(h)?`<div class="hxp"><span>PV</span><div class="prog"><i style="width:${hpOf(h)/allyHp(h)*100}%;background:#2bb673"></i></div><span>${fmt(hpOf(h))} / ${fmt(allyHp(h))}</span></div>`:''}
     <div class="hxp"><span>XP</span><div class="prog"><i style="width:${pct}%"></i></div><span>${fmt(h.xp||0)} / ${fmt(need)}</span></div>
@@ -1781,6 +1795,8 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.lkreset!=null){delete S.myLook;lkDraft=null;lookEditor()}
  else if(t.dataset.lkclose!=null){lkDraft=null;$('m').hidden=true}
  else if(t.dataset.lksave!=null){S.myLook=Object.assign({},lkDraft);lkDraft=null;$('m').hidden=true;save();renderSolo();toast('🎨 Nouveau look enregistré !')}
+ else if(t.dataset.apt){const [id,k]=t.dataset.apt.split(':'),h=S.heroes.find(x=>x.id===+id);if(!h||!APT[k])return;h.apt=h.apt||{};if((h.apt[k]||0)>=APT_MAX)return;const c=aptCost(h,k);if(S.cr<c)return;S.cr-=c;h.apt[k]=(h.apt[k]||0)+1;sfx('lvl');renderTop();renderHeroes();renderSolo();save();
+  {const sc=$('mc').scrollTop;heroModal(h.id);$('mc').scrollTop=sc}}
  else if(t.dataset.hst){const [id,i]=t.dataset.hst.split(':').map(Number);heroStoryModal(id,i)}
  else if(t.dataset.cos){const [id,c]=t.dataset.cos.split(':').map(Number),h=S.heroes.find(x=>x.id===id);if(h&&h.lvl>=COS[c].lv){h.cos=c;save();renderHeroes();renderSolo();heroModal(id)}}
  else if(t.dataset.splash!=null)splash();
@@ -2460,7 +2476,7 @@ function fight(dt){
  if(!S.foes||!alive().length){if(Date.now()<nextAt)return;drawFightSafe();if(!alive().length)return}
  hc+=dt;
  if(has('nature'))S.me=Math.min(maxHp(),S.me+maxHp()*0.03*dt);
- if(S.regen){const k=regenPct()/100*dt;S.me=Math.min(maxHp(),S.me+maxHp()*k);for(const h of resting())h.hp=Math.min(allyHp(h),hpOf(h)+allyHp(h)*k)}
+ {const k=regenPct()/100*dt;if(k)S.me=Math.min(maxHp(),S.me+maxHp()*k);for(const h of resting())h.hp=Math.min(allyHp(h),hpOf(h)+allyHp(h)*(k+aptReg(h)/100*dt))}
  if(wkOn('sansult'))S.en=0;
  if(hc>=atkEvery()){hc=0;const pw=S.power,v=tgt(),vi=S.foes.indexOf(v);let d;
   if(S.en>=100){S.en=0;S.st=S.st||{};S.st.ults=(S.st.ults||0)+1;bump('ults');d=0;
