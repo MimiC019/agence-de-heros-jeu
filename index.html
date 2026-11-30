@@ -375,6 +375,7 @@ nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
 @media(prefers-reduced-motion:no-preference){.advd:not(:disabled){animation:wobble 2.6s ease-in-out infinite}.advd:not(:disabled):nth-child(2n){animation-delay:-1.3s}.advbig{animation:popIn .6s cubic-bezier(.2,1.4,.4,1)}}
 #splash .snowf{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/40px 40px,radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.5px) 13px 20px/26px 26px}
 @media(prefers-reduced-motion:no-preference){#splash .snowf{animation:snowfall 8s linear infinite}}@keyframes snowfall{to{background-position:0 400px,13px 460px}}
+.hsnew{position:absolute;top:6px;left:6px;z-index:3;background:#fff;border:2px solid #16161c;border-radius:8px;padding:0 4px;font-size:14px}.hsr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chh{margin:8px 0 2px;font:400 18px Bangers,Impact,sans-serif;letter-spacing:.5px;color:var(--soft)}
 .modal{position:fixed;inset:0;background:rgba(10,10,15,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal[hidden]{display:none}.modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0}
 .powers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
@@ -769,18 +770,48 @@ const STORY=[
   ['v','entropie','Non… mon Désordonnateur… en morceaux…'],
   ['n','La ville est sauvée ! Le Docteur Entropie est enfermé à la prison de Ferrac.'],
   ['h','Beau travail, l’équipe. On rentre au QG ?'],
-  ['n','Mais dans sa cellule, le docteur sourit… À suivre !']]}];
+  ['n','Mais dans sa cellule, le docteur sourit… À suivre !']]},
+ {w:80,t:'Saison 2 · Chapitre 1 · L’évasion',boss:'Baronne Brume',rw:4,in:[
+  ['n','Prison de Ferrac, minuit. Un épais brouillard envahit les couloirs…'],
+  ['v','entropie','Merci, Baronne. Les murs de Ferrac n’étaient qu’un petit contretemps. Que la saison du chaos recommence !','Docteur Entropie'],
+  ['v','meduse','Dans ma brume, personne ne retrouve son chemin. Pas même toi, héros.','Baronne Brume'],
+  ['h','J’ai l’habitude du brouillard. C’est toi qui vas te perdre.']],out:[
+  ['v','meduse','Ma brume… se dissipe… Le docteur a recruté les Fléaux, tu ne les arrêteras jamais tous…','Baronne Brume'],
+  ['n','Au loin, une sirène de bateau rouillé résonne dans le port.']]},
+ {w:90,t:'Saison 2 · Chapitre 2 · Le navire fantôme',boss:'Capitaine Rouille',rw:4,in:[
+  ['v','frank','Hissez les voiles ! Mon cuirassé de ferraille va couler tous les bateaux du port !','Capitaine Rouille'],
+  ['h','Ton bateau prend l’eau, Capitaine. Et toi aussi.']],out:[
+  ['v','frank','Mes boulons… tout grippés… Le Jongleur prépare un spectacle… à la fête foraine…','Capitaine Rouille']]},
+ {w:100,t:'Saison 2 · Chapitre 3 · Le grand spectacle',boss:'Le Jongleur Fou',rw:4,in:[
+  ['v','moriarty','Mesdames et messieurs ! Pour mon prochain numéro, je vais jongler avec… la ville entière !','Le Jongleur Fou'],
+  ['h','Désolé, le spectacle est annulé.'],
+  ['v','moriarty','Alors faisons de toi une des balles !','Le Jongleur Fou']],out:[
+  ['v','moriarty','Ma dernière balle… le Mécanomage l’a cachée dans son atelier… une pièce du nouveau Désordonnateur !','Le Jongleur Fou']]},
+ {w:110,t:'Saison 2 · Chapitre 4 · L’atelier des machines',boss:'Mécanomage',rw:4,in:[
+  ['v','hyde','Engrenages ! Vapeur ! Mes machines pensent plus vite que tes héros !','Mécanomage'],
+  ['h','Elles pensent vite, mais elles tapent moins fort que nous.']],out:[
+  ['v','hyde','Pfff… ma vapeur… Le docteur a fusionné avec le Désordonnateur… Il est devenu… Oméga…','Mécanomage'],
+  ['n','Tout en haut de la ville, une silhouette géante s’illumine de violet.']]},
+ {w:120,t:'Saison 2 · Final · Entropie Oméga',boss:'Entropie Oméga',rw:15,in:[
+  ['v','entropie','Je ne suis plus un simple docteur. Je SUIS le chaos ! Entropie Oméga !','Entropie Oméga'],
+  ['h','Plus tu es grand, plus ta chute fera du bruit.'],
+  ['v','entropie','Ton agence, tes alliés, tes panoplies… rien ne peut arrêter la fin de l’ordre !','Entropie Oméga'],
+  ['h','Rien, sauf nous tous ensemble. L’agence, en avant !']],out:[
+  ['v','entropie','Impossible… mon pouvoir… s’effondre…','Entropie Oméga'],
+  ['n','Entropie Oméga redevient un simple docteur, épuisé. Les Fléaux sont dispersés.'],
+  ['h','Cette fois, on garde un œil sur lui. Toute l’agence est fière de vous !'],
+  ['n','La ville est en paix… pour l’instant. Fin de la saison 2 !']]}];
 const VCOL={entropie:'#5a2a8a',dracula:'#1c1a24',frank:'#3b5b3b',meduse:'#2e6b4a',mino:'#6b3a1a',hyde:'#1c1a24',moriarty:'#1c1a24'};
 const nextCh=()=>STORY.find(c=>c.w&&!(S.stDone||{})[c.w]);
 function storyPanels(lines){const hp=S.power?POW[S.power].c:'#2a6fdb',hf=S.power?figure(hp,1,lookEq({name:S.name,power:S.power},'me')).replace(/viewBox="[^"]*"/,'viewBox="28 -6 44 44"'):'';
  return`<div class="bd">${lines.map(l=>{if(l[0]==='n')return`<div class="bdn">${esc(l[1])}</div>`;
   if(l[0]==='h')return`<div class="bdl h"><div class="bdp" style="--pc:${hp}">${hf}</div><div class="bdb"><b>${esc(S.name)}</b>${esc(l[1])}</div></div>`;
-  const ty=l[1],nm=(STORY.find(c=>c.boss&&typeOf(c.boss)===ty)||{}).boss||'Docteur Entropie';
+  const ty=l[1],nm=l[3]||(STORY.find(c=>c.boss&&typeOf(c.boss)===ty)||{}).boss||'Docteur Entropie';
   return`<div class="bdl"><div class="bdp v" style="--pc:${VCOL[ty]||'#333'}">${villain(VCOL[ty]||'#333',1,ty).replace(/viewBox="[^"]*"/,'viewBox="28 -6 44 44"')}</div><div class="bdb"><b>${esc(nm)}</b>${esc(l[2])}</div></div>`}).join('')}</div>`}
-function storyModal(c,part){modal(`<p class="bdt">📖 ${esc(c.t)}</p>${storyPanels(part==='out'?c.out:c.in)}${part==='out'&&c.rw?`<p class="bdr">Chapitre terminé · récompense : <b>✦ ${c.rw} Éclats cosmiques</b></p>`:''}<button class="btn" data-close style="margin-top:10px">${part==='out'?(c.w===70?'Victoire !':'Continuer'):c.w?'Au combat !':'C’est parti !'}</button>`)}
+function storyModal(c,part){modal(`<p class="bdt">📖 ${esc(c.t)}</p>${storyPanels(part==='out'?c.out:c.in)}${part==='out'&&c.rw?`<p class="bdr">Chapitre terminé · récompense : <b>✦ ${c.rw} Éclats cosmiques</b></p>`:''}<button class="btn" data-close style="margin-top:10px">${part==='out'?(c.w===70||c.w===120?'Victoire !':'Continuer'):c.w?'Au combat !':'C’est parti !'}</button>`)}
 function whenFree(fn,d){setTimeout(function go(){if(!$('m').hidden)return setTimeout(go,1200);fn()},d||600)}
-function renderStory(){const nc=nextCh();$('storyCard').innerHTML=`<h2>📖 Histoire · La Ligue du Chaos</h2><p class="muted" style="margin:2px 0 10px">Le Docteur Entropie et ses six lieutenants menacent la ville. Chaque chapitre se joue sur une vague de boss (tous les 10 vagues, dans l’ordre).</p>
- <div class="chl">${STORY.map(c=>{const done=c.w===0?S.stSeen0:(S.stDone||{})[c.w],cur=nc===c;return`<div class="chi ${done?'done':cur?'cur':''}"><span>${done?'✓':cur?'▶':'🔒'}</span><div><b>${esc(c.t)}</b><small>${c.w===0?'Introduction':done?'Terminé':cur?`Prochain boss : ${esc(c.boss)} (vague ${Math.max(c.w,Math.ceil((S.wave+1)/10)*10)})`:`Boss : ${c.boss?'???':''}`}${c.rw?` · ✦ ${c.rw}`:''}</small></div>${done?`<button class="btn ghost" data-story="${c.w}">Relire</button>`:''}</div>`}).join('')}</div>`}
+function renderStory(){const nc=nextCh();$('storyCard').innerHTML=`<h2>📖 Histoire</h2><p class="muted" style="margin:2px 0 10px">Le Docteur Entropie et ses six lieutenants menacent la ville. Chaque chapitre se joue sur une vague de boss (tous les 10 vagues, dans l’ordre).</p>
+ <div class="chl">${STORY.map(c=>{const hd=c.w===0?'<p class="chh">Saison 1 · La Ligue du Chaos</p>':c.w===80?'<p class="chh">Saison 2 · Les Fléaux</p>':'';return hd+(()=>{const done=c.w===0?S.stSeen0:(S.stDone||{})[c.w],cur=nc===c;return`<div class="chi ${done?'done':cur?'cur':''}"><span>${done?'✓':cur?'▶':'🔒'}</span><div><b>${esc(c.t)}</b><small>${c.w===0?'Introduction':done?'Terminé':cur?`Prochain boss : ${esc(c.boss)} (vague ${Math.max(c.w,Math.ceil((S.wave+1)/10)*10)})`:`Boss : ${c.boss?'???':''}`}${c.rw?` · ✦ ${c.rw}`:''}</small></div>${done?`<button class="btn ghost" data-story="${c.w}">Relire</button>`:''}</div>`})()}).join('')}</div>`}
 /* ---------- sons et musique (synthétisés, aucun fichier) ---------- */
 const AU=(()=>{let ac=null,mg=null,sg=null,mus=null,lastT={},step=0,nextT=0,mode='',timer=null;
  const on=k=>S[k]!==0;
@@ -891,6 +922,26 @@ function renderAdvent(){const c=$('advCard');if(!isXmas()){c.hidden=true;return}
  const order=[13,4,21,9,1,17,24,7,15,2,19,11,6,22,3,14,10,20,5,23,12,8,18,16];
  c.innerHTML=`<h2>🎄 Calendrier de l’Avent</h2><p class="muted" style="margin:2px 0 10px">Une case par jour jusqu’au 24 décembre. Les 6, 12, 18 et 24 : une pièce de la <b>Panoplie du Grand Hiver</b> ❄️. Les cases oubliées s’ouvrent encore jusqu’au 6 janvier.</p>
  <div class="adv">${order.map(d=>{const op=got.includes(d),ok=advOpenable(d),sp=ADV_SET[d];return`<button class="advd${op?' op':''}${sp?' sp':''}" data-adv="${d}" ${op||!ok?'disabled':''} aria-label="Case ${d}${op?' (ouverte)':ok?' (à ouvrir)':' (fermée)'}"><b>${d}</b>${op?'<i>✔</i>':sp?'<i>❄️</i>':ok?'<i>🎁</i>':'<i>🔒</i>'}</button>`}).join('')}</div>`}
+
+/* ---------- histoires personnelles des héros ---------- */
+const HST={
+ force:[['Je soulève des voitures, mais dans mon quartier, personne n’ose me demander de l’aide. Ils ont peur de moi.','Aujourd’hui, j’ai aidé la boulangère à déménager son four. Elle m’a offert une brioche. Je crois que j’ai un nouveau fan club.'],['Un pont s’effondre au nord ! Je peux le retenir… si l’agence fait évacuer les gens.','Le pont a tenu. Mes bras tremblaient, mais personne n’a été blessé. C’est ça, la vraie force : ne pas être seul.']],
+ vitesse:[['Je cours plus vite que le son, mais j’arrive toujours en retard aux réunions de l’agence. Un mystère.','J’ai battu mon record : le tour de la ville en 4 secondes. Le directeur m’a quand même dit d’arriver à l’heure.'],['Un train fou fonce vers la gare ! Il me faut une piste assez longue pour le rattraper.','Je l’ai rattrapé et arrêté en douceur. Les passagers n’ont même pas renversé leur café.']],
+ feu:[['Quand je m’énerve, mes cheveux prennent feu. Ça complique un peu les rendez-vous.','J’ai appris à respirer et à garder la flamme douce. Ce soir, j’ai allumé les lanternes du festival, sans rien brûler.'],['Un incendie dans la vieille usine. Les pompiers n’arrivent pas à s’approcher, mais moi, le feu m’écoute.','J’ai aspiré les flammes comme on éteint une bougie. L’usine sera reconstruite, et le gardien est sain et sauf.']],
+ glace:[['Mes mains sont toujours froides. Les poignées de main, ce n’est pas mon fort.','J’ai sculpté une patinoire dans le parc pour les enfants. Ils m’ont appelé « le héros des glaces ». Ça me réchauffe le cœur.'],['La canicule fait fondre la ville. Les hôpitaux manquent de froid pour les médicaments.','J’ai gelé une réserve géante sous l’hôpital. Il paraît que je suis devenu leur climatiseur préféré.']],
+ elec:[['Je recharge tous les téléphones de l’agence. Je suis devenu la prise de courant officielle.','Pendant la panne géante, j’ai éclairé le quartier toute la nuit. Les gens ont fait la fête autour de moi.'],['Un virus contrôle le réseau électrique de la ville. Il faut entrer dans les câbles pour l’arrêter.','J’ai voyagé dans les fils jusqu’au virus et je l’ai court-circuité. La ville clignote, mais elle tient bon.']],
+ psy:[['J’entends les pensées des gens. Le plus dur, c’est la file d’attente au supermarché.','J’ai appris à baisser le volume. Maintenant, je n’écoute que ceux qui ont besoin d’aide.'],['Un enfant perdu pense très fort à sa maman, quelque part en ville.','J’ai suivi sa pensée comme un fil d’Ariane. Les retrouvailles valaient tous les pouvoirs du monde.']],
+ ombre:[['Je disparais dans l’ombre, mais parfois j’aimerais juste qu’on me remarque.','L’agence m’a organisé une fête surprise. Pour une fois, c’est moi qui ai été surpris.'],['Des voleurs se cachent dans les ombres du musée. Mon terrain de jeu.','Je les ai cueillis un par un, sans un bruit. Le gardien n’a même pas eu le temps de se réveiller.']],
+ eau:[['Je contrôle l’eau, mais j’ai peur de la piscine municipale. Ne le répétez pas.','J’ai enfin plongé, pour sauver un chiot tombé dans le bassin. L’eau m’a porté comme une amie.'],['La rivière déborde et menace le quartier bas.','J’ai guidé l’eau vers le vieux lac. Le quartier est sec, et le lac a retrouvé ses canards.']],
+ metal:[['Mon corps est en acier. Les portiques de sécurité de l’aéroport me détestent.','J’ai réparé le manège de la fête foraine à mains nues. Les enfants m’ont offert une barbe à papa.'],['Une grue géante s’écroule sur le chantier !','J’ai fait bouclier de mon corps. Quelques bosses sur l’armure, mais tous les ouvriers vont bien.']],
+ nature:[['Les plantes me parlent. Le cactus du bureau est très grognon.','J’ai fait fleurir le toit de l’agence. Maintenant, on a des tomates fraîches à la cantine.'],['Une sécheresse menace le grand parc de la ville.','J’ai réveillé les racines et appelé la pluie. Le parc a reverdi en une nuit.']],
+ lumiere:[['Je brille dans le noir. Dormir, c’est compliqué.','J’ai trouvé un masque de nuit à ma taille. Et la nuit, je sers de veilleuse aux enfants de l’hôpital.'],['Une éclipse artificielle plonge la ville dans le noir.','J’ai brillé plus fort que jamais. Pendant une heure, j’ai été le soleil de toute la ville.']],
+ son:[['Ma voix peut briser des vitres. La chorale de l’agence m’a gentiment demandé de chanter… dehors.','J’ai appris à chanter tout doux. Ma berceuse a endormi un monstre de quinze mètres.'],['Les vilains utilisent un brouilleur qui coupe toutes les communications.','J’ai trouvé la fréquence exacte et l’ai fait exploser d’une seule note. Le réseau est rétabli !']]};
+const HSLV=[10,30];
+function heroStoryModal(id,i){const h=S.heroes.find(x=>x.id===id);if(!h)return;const p=POW[h.power],L=HST[h.power][i],pf=figure(p.c,1,look(h)).replace(/viewBox="[^"]*"/,'viewBox="28 -6 44 44"');
+ const first=!(h.hs||[]).includes(i);if(first){h.hs=[...(h.hs||[]),i];h.insp=(h.insp||0)+1;S.shards=(S.shards||0)+1;save();renderHeroes()}
+ const bub=t=>`<div class="bdl"><div class="bdp" style="--pc:${p.c}">${pf}</div><div class="bdb"><b>${esc(h.name)}</b>${esc(t)}</div></div>`;
+ modal(`<p class="bdt">📘 ${esc(h.name)} · Épisode ${i+1}</p><div class="bd">${bub(L[0])}<div class="bdn">Plus tard…</div>${bub(L[1])}</div>${first?`<p class="bdr">Épisode lu : <b>✦ 1</b> et ${esc(h.name)} est <b>inspiré(e)</b> : +5 % de puissance pour toujours.</p>`:''}<button class="btn" data-close style="margin-top:10px">Fermer</button>`)}
 /* ---------- écran titre ---------- */
 function splash(){const has=!!S.power,sp=document.createElement('div');sp.id='splash';
  const hero=has?figure(POW[S.power].c,0,lookEq({name:S.name,power:S.power},'me')):'';
@@ -1028,13 +1079,14 @@ const CRE=[['Troll des égouts','troll'],['Gobelin voleur','gob'],['Orque mercen
 const XCRE=[['Lutin farceur','gob'],['Troll des neiges','troll'],['Orque en pull de Noël','orc'],['Squelette de glace','skel'],['Renne enragé','wolf'],['Bonhomme de neige maléfique','snow']];
 const isXmas=()=>{try{if(localStorage.getItem('noel-test'))return true}catch(e){}const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)};
 const BOSSL=[['Comte Draculo','dracula'],['La Créature de Frankenstone','frank'],['Méduzza','meduse'],['Le Minautore','mino'],['Mister Hydros','hyde'],['Professeur Moriarkus','moriarty']];
-const typeOf=n=>{if(n==='Docteur Entropie')return'entropie';const x=[...CRE,...BOSSL,...XCRE].find(a=>a[0]===n);return x?x[1]:'golem'};
+const S2L=[['Baronne Brume','meduse'],['Capitaine Rouille','frank'],['Le Jongleur Fou','moriarty'],['Mécanomage','hyde'],['Entropie Oméga','entropie']];
+const typeOf=n=>{if(n==='Docteur Entropie')return'entropie';{const y=S2L.find(a=>a[0]===n);if(y)return y[1]}const x=[...CRE,...BOSSL,...XCRE].find(a=>a[0]===n);return x?x[1]:'golem'};
 const BAD=CRE.map(a=>a[0]);
 const BOSS=BOSSL.map(a=>a[0]);
 const BADC=['#4a4e69','#6a994e','#5c5470','#9a031e','#3d405b','#7f5539'];
 function spawn(){const w=S.wave,boss=w%10===0,n=boss?3:Math.min(4,1+Math.floor((w-1)/3)),sc=n>1?0.65:1,out=[];
  for(let i=0;i<n;i++){const big=boss&&i===0,k=Math.floor(Math.random()*BAD.length),el=ORDER[Math.floor(Math.random()*ORDER.length)],hp=Math.round(10*1.2**(w-1)*(big?6:sc));
-  const ch=big&&nextCh(),chq=ch&&w>=ch.w?ch:null,nm0=big?(chq?chq.boss:BOSS[(w/10-1)%BOSS.length]):BAD[k],xm=!big&&isXmas()&&Math.random()<.4,nm=xm?XCRE[Math.floor(Math.random()*XCRE.length)][0]:nm0,hp2=chq&&chq.w===70?hp*2:hp;out.push({name:nm,t:typeOf(nm),xm:xm?1:0,boss:big,ch:chq?chq.w:0,el,hp:hp2,max:hp2,cd:-0.4*i,
+  const ch=big&&nextCh(),chq=ch&&w>=ch.w?ch:null,nm0=big?(chq?chq.boss:BOSS[(w/10-1)%BOSS.length]):BAD[k],xm=!big&&isXmas()&&Math.random()<.4,nm=xm?XCRE[Math.floor(Math.random()*XCRE.length)][0]:nm0,hp2=chq&&chq.w===70?hp*2:chq&&chq.w===120?hp*3:chq&&chq.w>70?hp*1.4:hp;out.push({name:nm,t:typeOf(nm),xm:xm?1:0,boss:big,ch:chq?chq.w:0,el,hp:hp2,max:hp2,cd:-0.4*i,
    atk:2*1.16**(w-1)*(big?2:sc)*(has('glace')?0.7:1),c:big?(typeOf(nm)==='entropie'?'#5a2a8a':['dracula','moriarty','hyde'].includes(typeOf(nm))?'#1c1a24':POW[el].c):POW[el].c,
    cr:4*1.18**(w-1)*(big?8:sc)*(has('feu')?1.4:1)*(has('elec')?1.5:1),xp:2*1.15**(w-1)*(big?10:sc)})}
  for(const f of out){const hits=f.max/Math.max(1,hitOn(f,1));f.en=Math.round(Math.min(f.boss?60:30,Math.max(4,hits*3.5)))}
@@ -1046,7 +1098,7 @@ const RAR=[{n:'Commun',c:'#9a9a9a',m:1,cost:1,p:50},{n:'Rare',c:'#2bb673',m:1.25
 const rar=h=>RAR[h.r||0];
 const rollRar=()=>{let x=Math.random()*100;for(let i=0;i<RAR.length;i++){x-=RAR[i].p;if(x<0)return i}return 0};
 const allyOf=h=>(1+synB('dmg'))*h.lvl*2*G()*rar(h).m*STAR(h)*PR()*(1+0.08*TL('lead'))*(1+eqBonus(h.id).dmg/100);
-const heroStr=h=>h.lvl*12*(1+S.gear*0.25)*(h.power===S.power?1.2:1)*rar(h).m*STAR(h)*(1+eqBonus(h.id).dmg/100);
+const heroStr=h=>(1+.05*(h.insp||0))*h.lvl*12*(1+S.gear*0.25)*(h.power===S.power?1.2:1)*rar(h).m*STAR(h)*(1+eqBonus(h.id).dmg/100);
 const costAt={atk:l=>15*1.5**(l-1),hp:l=>15*1.45**(l-1),regen:l=>25*1.6**l};
 const regenPct=()=>0.4*(S.regen||0)+0.3*TL('regen2');
 const cost={atk:()=>costAt.atk(S.atk),hp:()=>costAt.hp(S.hp),regen:()=>costAt.regen(S.regen||0)};
@@ -1101,7 +1153,7 @@ const SKINS=[{k:'verre',n:'Verre bleu',c:['#9fd8ff','#4f8fe6','#1d3f8f'],ok:()=>
  {k:'cosmique',n:'Cosmique',c:['#9ffff0','#2a6fdb','#16083a'],ok:()=>(S.rebirths||0)>=1,how:'1 renaissance'},
  {k:'or',n:'Or massif',c:['#fff3b0','#f5b700','#8a5a00'],ok:()=>(S.skinsOwned||[]).includes('or'),how:'10 Éclats ✦',price:10}];
 const skinOf=()=>SKINS.find(x=>x.k===S.skin&&x.ok())||SKINS[0];
-const trophies=()=>{const t=[];for(const b of [...BOSS,'Docteur Entropie'])if((S.album||{})[b])t.push({i:'👑',n:b});for(const[k,n,lb]of ACH)if((S.ach||{})[k+n])t.push({i:'🏆',n:lb});if((S.wb&&S.wb.hp<=0))t.push({i:'🐙',n:'Boss de la semaine'});if(S.mast)t.push({i:'✦',n:'Maîtrise '+S.mast});return t};
+const trophies=()=>{const t=[];for(const b of [...BOSS,'Docteur Entropie',...S2L.map(a=>a[0])])if((S.album||{})[b])t.push({i:'👑',n:b});for(const[k,n,lb]of ACH)if((S.ach||{})[k+n])t.push({i:'🏆',n:lb});if((S.wb&&S.wb.hp<=0))t.push({i:'🐙',n:'Boss de la semaine'});if(S.mast)t.push({i:'✦',n:'Maîtrise '+S.mast});return t};
 function siegeTick(now){if(!S.heroes.length)return;if(!S.nextSiege){S.nextSiege=now+rnd(10,20)*60000;return}
  if(!S.siege&&now>=S.nextSiege-(45+30*postN('comm'))*1000&&now<S.nextSiege+60000){const avg=S.heroes.reduce((a,h)=>a+heroStr(h),0)/S.heroes.length;
   S.siege={at:S.nextSiege,atk:Math.round(avg*rnd(1.2,2.6)*(1+S.heroes.length*0.15)),boss:BOSS[Math.floor(Math.random()*BOSS.length)]};toast(`🏰 <b>Siège annoncé</b> : ${esc(S.siege.boss)} attaque ta tour dans ${dur((S.siege.at-now)/1000)} !`);if(view==='agence')renderHeroes()}
@@ -1360,6 +1412,7 @@ function heroModal(id){const h=S.heroes.find(x=>x.id===id);if(!h)return;const p=
   <table class="dt"><tr><td>Niveau</td><td>${h.lvl} (${fmt(h.xp||0)} / ${fmt(hxpNeed(h.lvl))} XP)</td></tr><tr><td>Puissance</td><td>💪 ${fmt(heroStr(h))}</td></tr><tr><td>Dégâts au combat</td><td>${fmt(allyOf(h))} par coup</td></tr>
   <tr><td>PV</td><td>${fmt(hpOf(h))} / ${fmt(allyHp(h))}</td></tr><tr><td>Bonus rareté × étoiles</td><td>×${String(R.m).replace('.',',')} × ${String(STAR(h).toFixed(1)).replace('.',',')}</td></tr>
   <tr><td>Contre les ennemis actuels</td><td>${vsTag(h.power)||'—'}</td></tr><tr><td>Missions</td><td>${hist.ok} réussie${hist.ok>1?'s':''} · ${hist.ko} échec${hist.ko>1?'s':''}</td></tr></table></div></div>
+  <h3 style="margin:12px 0 6px">Son histoire</h3><div class="hsr">${HSLV.map((lv,i)=>{const ok=h.lvl>=lv,rd=(h.hs||[]).includes(i);return`<button class="btn ${rd?'ghost':''}" data-hst="${h.id}:${i}" ${ok?'':'disabled'}>${ok?(rd?'📘 Relire':'📘 Nouveau !'):'🔒'} Épisode ${i+1}${ok?'':' · niveau '+lv}</button>`}).join('')}${h.insp?`<span class="meta">✨ Inspiré : +${h.insp*5} % de puissance</span>`:''}</div>
   <h3 style="margin:12px 0 6px">Costume</h3><div class="cosr">${COS.map((c,i)=>{const ok=h.lvl>=c.lv,on=(h.cos||0)===i;return`<button class="cosb${on?' on':''}" data-cos="${h.id}:${i}" ${ok?'':'disabled'} aria-pressed="${on}"><span class="hart" data-pw="${h.power}" style="--pc:${p.c}">${figure(p.c,1,look(Object.assign({},h,{cos:i})))}</span><b>${c.n}</b><small>${ok?(on?'Porté':'Choisir'):'🔒 Niveau '+c.lv}</small></button>`}).join('')}</div>
   <h3 style="margin:12px 0 6px">Équipement</h3><div class="slots4">${Object.keys(SLOTS).map(sl=>slotBox(h.id,sl)).join('')}</div>${setLine(h.id)}
   <div class="row" style="margin-top:14px"><button class="btn ${inSquad(h)?'':'ghost'}" data-squad="${h.id}">${inSquad(h)?'⚔️ Retirer de l’escouade':'⚔️ Mettre dans l’escouade'}</button>
@@ -1434,7 +1487,7 @@ function renderHeroes(){
  $('returns').hidden=!back.length;
  $('returns').innerHTML=`<h3>Prochains retours</h3><div class="rets">${back.map(h=>`<button class="ret" data-hdet="${h.id}" style="--pc:${POW[h.power].c}"><i></i><b>${esc(h.name)}</b><small>${h.busy?'🚀 mission':h.ko?'💤 K.O.':'💤 repos'}</small><span data-end="${h.busy?h.busy.end:h.rest}"></span></button>`).join('')}</div>`;
  const card=h=>{const p=POW[h.power],tb=bulk(trainAt,h.lvl),need=hxpNeed(h.lvl),pct=Math.min(100,(h.xp||0)/need*100),R=rar(h),st=stateOf(h);
-  return`<article class="hcard r${h.r||0}${h.busy?' busy':tired(h)?' tired':''}" data-pw="${h.power}" style="--pc:${p.c};--rc:${R.c}"><button class="hart hbtn" data-hdet="${h.id}" aria-label="Fiche de ${esc(h.name)}"><div class="lvl"><div><small>NIV</small><b>${h.lvl}</b></div></div><span class="ptag">${p.n}</span>
+  return`<article class="hcard r${h.r||0}${h.busy?' busy':tired(h)?' tired':''}" data-pw="${h.power}" style="--pc:${p.c};--rc:${R.c}">${HSLV.some((lv,i)=>h.lvl>=lv&&!(h.hs||[]).includes(i))?'<span class="hsnew" title="Nouvel épisode de son histoire">📘</span>':''}<button class="hart hbtn" data-hdet="${h.id}" aria-label="Fiche de ${esc(h.name)}"><div class="lvl"><div><small>NIV</small><b>${h.lvl}</b></div></div><span class="ptag">${p.n}</span>
    ${figure(p.c,1,look(h))}${h.busy?`<span class="ribbon away">En mission · <span data-end="${h.busy.end}"></span></span>`:tired(h)?`<span class="ribbon zz">💤 ${h.ko?'K.O.':'Repos'} · <span data-end="${h.rest}"></span></span>`:st==='combat'?'<span class="ribbon rest">⚔️ Au combat</span>':'<span class="ribbon qg">Au QG</span>'}</button>
    <div class="rband">${R.n}</div><div class="hbody"><h3>${esc(h.name)}</h3><span class="stars" title="Étoiles">${stars(h.st||0)}</span>
     <div class="hpow"><b>💪 ${fmt(heroStr(h))}</b><span>puissance${st==='combat'?` · +${fmt(allyOf(h))} dégâts`:''}</span></div>
@@ -1610,6 +1663,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.lkreset!=null){delete S.myLook;lkDraft=null;lookEditor()}
  else if(t.dataset.lkclose!=null){lkDraft=null;$('m').hidden=true}
  else if(t.dataset.lksave!=null){S.myLook=Object.assign({},lkDraft);lkDraft=null;$('m').hidden=true;save();renderSolo();toast('🎨 Nouveau look enregistré !')}
+ else if(t.dataset.hst){const [id,i]=t.dataset.hst.split(':').map(Number);heroStoryModal(id,i)}
  else if(t.dataset.cos){const [id,c]=t.dataset.cos.split(':').map(Number),h=S.heroes.find(x=>x.id===id);if(h&&h.lvl>=COS[c].lv){h.cos=c;save();renderHeroes();renderSolo();heroModal(id)}}
  else if(t.dataset.splash!=null)splash();
  else if(t.dataset.story!=null){const c=STORY.find(x=>x.w===+t.dataset.story);if(c)modal(`<p class="bdt">📖 ${esc(c.t)}</p>${storyPanels(c.in)}${c.out?'<hr class="bdsep">'+storyPanels(c.out):''}<button class="btn" data-close style="margin-top:10px">Fermer</button>`)}
