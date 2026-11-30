@@ -421,6 +421,9 @@ nav.tabs button:disabled{opacity:.45;filter:grayscale(.7)}
 .m3sec{margin:-12px 0 0 -12px;font-size:20px;filter:drop-shadow(1px 1px 0 #16161c)}
 @media(prefers-reduced-motion:no-preference){.m3pin:not(.act) .m3p{animation:pinBob 1.4s ease-in-out infinite}}@keyframes pinBob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 .m3pin:hover .m3p,.m3pin:focus-visible .m3p{filter:brightness(1.15)}
+.qsteps{display:flex;flex-direction:column;gap:4px;margin-top:10px}.qs2{display:grid;grid-template-columns:24px 1fr;align-items:center;border:2px dashed var(--line);border-radius:10px;padding:5px 8px;opacity:.5}.qs2 small{grid-column:2;font-weight:700;color:var(--soft)}.qs2.ok{opacity:.9;border-style:solid;background:color-mix(in srgb,#2bb673 14%,var(--panel))}.qs2.cur{opacity:1;border:3px solid #e63946;background:color-mix(in srgb,#e63946 10%,var(--panel))}
+.qcr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-weight:800}.qcr .prog{margin:0}
+@media(prefers-reduced-motion:no-preference){.qs2.cur>span{display:inline-block;animation:bump 1s ease-in-out infinite}}
 .modal{position:fixed;inset:0;background:rgba(10,10,15,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal[hidden]{display:none}.modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0}
 .powers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
@@ -1089,8 +1092,21 @@ let PXc={};const PX=()=>PXc;
 const paTeam=(team,k)=>sumPA(team)[k]||0;
 const RNAMES=['Commun','Rare','Super rare','Épique','Légendaire'];
 function paBlock(h){const L=PA[h.power]||[],n=paN(h);return`<h3 style="margin:12px 0 6px">Aptitudes de pouvoir · ${n}/5</h3><p class="meta" style="margin:-2px 0 6px">Actives quand ${esc(h.name)} combat avec toi (ou part en mission pour les bonus de mission).</p><div class="pal">${L.map((a,i)=>{const on=i<n;return`<div class="pa${on?' on':''}${i===4?' leg':''}"><span>${on?(i===4?'⭐':'✨'):'🔒'}</span><div><b>${a[0]}</b><small>${a[1]}</small></div><em>${on?'Active':i===4?'Légendaire uniquement':RNAMES[i]+' requis'}</em></div>`}).join('')}</div>`}
+
+/* ---------- libérer les quartiers : 10 opérations de plus en plus dures ---------- */
+const QOPS=['Patrouille de reconnaissance','Chasser les guetteurs','Couper le trafic','Protéger les habitants','Sauver les otages','Démanteler le repaire','Stopper les renforts','Briser la barricade','Affronter les lieutenants','Défaire le chef du quartier'];
+const qLv=d=>(S.qx||{})[d]||0,isLib=d=>qLv(d)>=10;
+function qMission(d){const L=qLv(d);const avg=S.heroes.length?S.heroes.reduce((a,h)=>a+heroStr(h),0)/S.heroes.length:12,k=Math.min(4,1+Math.floor(L/3)),req=Math.max(8,Math.round(avg*k*(.9+L*.25))),t=Math.round((60+L*30)*(has('vitesse')?0.7:1));
+ return{id:++S.seq,k,name:d+' · '+QOPS[L],d:req,t,cr:Math.round(req*t*.6*(has('feu')?1.4:1)),xp:Math.round(req*.8),q:d,ql:L}}
+function qOpen(d){const m=S.missions.find(x=>x.q===d),a=(S.active||[]).find(x=>x.q===d);return m||a}
+function distModal(d){const L=qLv(d),c=crimeOf(d),m=S.missions.find(x=>x.q===d),a=(S.active||[]).find(x=>x.q===d);
+ modal(`<div class="qd"><h2>📍 ${esc(d)}</h2><p class="muted" style="margin:2px 0 8px">${isLib(d)?'🏆 Quartier libéré ! Le crime n’y revient plus et il te rapporte des Héroïx en continu.':'Mène 10 opérations de plus en plus dures pour libérer définitivement ce quartier.'}</p>
+ <div class="qcr"><span>Criminalité</span><div class="prog"><i style="width:${c}%;background:${crimeCol(c)}"></i></div><b>${Math.round(c)} %</b></div>
+ <div class="qsteps">${QOPS.map((n,i)=>`<div class="qs2 ${i<L?'ok':i===L&&!isLib(d)?'cur':''}"><span>${i<L?'✔':i===L&&!isLib(d)?(a?'⏳':'▶'):'🔒'}</span><b>${i+1}. ${n}</b>${i===L&&!isLib(d)?`<small>${a?'Opération en cours…':'Prochaine opération · 💪 '+fmt(qMission(d).d)+' requis · '+(()=>{const n=Math.min(4,1+Math.floor(L/3));return n+(n>1?' héros conseillés':' héros conseillé')})()}</small>`:''}</div>`).join('')}</div>
+ ${isLib(d)?'':a?'<p class="meta">Ton équipe est sur place. Reviens quand elle aura terminé.</p>':`<p class="row" style="margin-top:10px;gap:8px"><button class="btn" data-qgo="${esc(d)}">🚀 ${m?'Continuer l’opération':'Préparer l’opération '+(L+1)}</button><button class="btn ghost" data-close>Plus tard</button></p>`}
+ ${a||isLib(d)?'<button class="btn ghost" data-close>Fermer</button>':''}<p class="meta" style="margin-top:8px">Libération : <b>${L} / 10</b> · récompense finale : ✦ 5 et un gros bonus d’Héroïx.</p></div>`)}
 /* ---------- carte 3D de la ville ---------- */
-const CITY=(()=>{let fly=null,ok=false,rd,sc,cam,root,ov,pinsEl,legEl,disc={},anim=[],cars=[],drag=null,yaw=0,yawT=0,raf=0,last=0;const T=window.THREE;
+const CITY=(()=>{let fly=null,ok=false,rd,sc,cam,downAt=null,root,ov,pinsEl,legEl,disc={},anim=[],cars=[],drag=null,yaw=0,yawT=0,raf=0,last=0;const T=window.THREE;
  const W=(x,y)=>[(x-400)/20,(y-230)/20];
  const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.05,flatShading:true},o||{}));
  const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||root).add(o);return o};
@@ -1157,7 +1173,8 @@ const CITY=(()=>{let fly=null,ok=false,rd,sc,cam,root,ov,pinsEl,legEl,disc={},an
    const b=add(new T.ConeGeometry(.5,6,16,1,true),new T.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}),x,8.4,z);b.castShadow=false;anim.push(t=>{b.rotation.z=Math.sin(t*.7)*.35})}
   map.appendChild(rd.domElement);ov=document.createElement('div');ov.className='m3ov';map.appendChild(ov);pinsEl=document.createElement('div');pinsEl.className='m3pins';ov.appendChild(pinsEl);
   const el=rd.domElement;el.style.touchAction='pan-y';
-  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y0:yawT}});window.addEventListener('pointerup',()=>drag=null);
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y0:yawT};downAt={x:e.clientX,y:e.clientY,t:performance.now()}});
+  el.addEventListener('pointerup',e=>{if(!downAt||fly)return;const mv=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y);downAt=null;if(mv>8)return;const d=pick(e);if(d){sfx('click');goDist(d,()=>distModal(d))}});window.addEventListener('pointerup',()=>drag=null);
   el.addEventListener('pointermove',e=>{if(drag)yawT=Math.max(-.9,Math.min(.9,drag.y0+(e.clientX-drag.x)*.006))});
   new ResizeObserver(resize).observe(map);resize();ok=true;loop(0);return true}
  function resize(){if(!rd)return;const w=$('map').clientWidth||600,h=Math.round(w*(w<520?.95:.62));rd.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();ov.style.height=h+'px'}
@@ -1166,12 +1183,14 @@ const CITY=(()=>{let fly=null,ok=false,rd,sc,cam,root,ov,pinsEl,legEl,disc={},an
  function loop(now){raf=requestAnimationFrame(loop);if($('v-missions').hidden)return;const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
   if(!drag)yawT*=.995;yaw+=(yawT-yaw)*.08;const sway=Math.sin(t*.12)*.12;const R=w=>w<520;const narrow=($('map').clientWidth||600)<520;
   const a=yaw+sway,hh=Math.atan(Math.tan(18*Math.PI/180)*cam.aspect),D=(narrow?15.5:18)/Math.tan(hh),pit=narrow?1.12:.92;cam.position.set(Math.sin(a)*D*Math.cos(pit),D*Math.sin(pit),Math.cos(a)*D*Math.cos(pit));cam.lookAt(0,0,narrow?0:.6);
-  if(fly){const k=Math.min(1,(now-fly.t0)/900),e=k*k*(3-2*k),[qx,qz]=W(372,300),tgt=new T.Vector3(qx+1.6,3.2,qz+2.6);cam.position.lerp(tgt,e);const lk=new T.Vector3(0,0,narrow?0:.6).lerp(new T.Vector3(qx,2.6,qz),e);cam.lookAt(lk);if(k>=1&&!fly.done){fly.done=1;fly.cb&&fly.cb()}}
+  if(fly){if(fly.done&&fly.hold&&$('m').hidden&&fly.dir===1){fly.dir=-1;fly.t0=now}
+   const k=Math.min(1,(now-fly.t0)/900),e0=k*k*(3-2*k),e=fly.dir===-1?1-e0:e0,[qx,qz]=fly.p,tgt=new T.Vector3(qx+1.8,fly.h+1.2,qz+3);cam.position.lerp(tgt,e);const lk=new T.Vector3(0,0,narrow?0:.6).lerp(new T.Vector3(qx,fly.h*.5,qz),e);cam.lookAt(lk);
+   if(fly.dir===1&&k>=1&&!fly.done){fly.done=1;fly.cb&&fly.cb()}if(fly.dir===-1&&k>=1)fly=null}
   anim.forEach(f=>f(t));for(const c of cars){c.p=(c.p+c.v*dt*(c.dir))%1;if(c.p<0)c.p+=1;c.o.position.set(c.x1+(c.x2-c.x1)*c.p,.12,c.z1+(c.z2-c.z1)*c.p);c.o.rotation.y=c.x1===c.x2?Math.PI/2:0}
   rd.render(sc,cam);
   const w=rd.domElement.clientWidth,h=rd.domElement.clientHeight,v=new T.Vector3();pinsEl.childNodes.forEach((n,i)=>{const p=pinPos[i];if(!p)return;v.set(p[0],p[1],p[2]).project(cam);n.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px)`})}
  function update(){if(!ok&&!build())return false;
-  for(const d of DIST){const c=crimeOf(d),m=disc[d];if(m)m.material.color.set(crimeCol(c))}
+  for(const d of DIST){const c=crimeOf(d),m=disc[d];if(m){m.material.color.set(isLib(d)?'#f5b700':crimeCol(c));m.material.opacity=isLib(d)?.55:.35}}
   const used={},pos=[],items=[];const at=n=>{const p=placeOfName(n)||[400,230,'Ville'],k=p[2];used[k]=(used[k]||0)+1;const [x,z]=W(p[0],p[1]),o=(used[k]-1)*.9;return{x:x+o,z:z-o*.3,nm:used[k]>1?'':p[2]}};
   for(const m of S.missions){const q=at(m.name),c=m.ev?'#8e44ad':TCOL[(m.k||1)-1];pos.push([q.x,2.6,q.z]);
    items.push(`<button class="m3pin" data-open="${m.id}" style="--c:${c}" aria-label="Préparer : ${esc(m.name)}"><span class="m3p"><svg viewBox="-16 -30 32 36" width="34" height="38"><path d="M0 4 C-12 -8 -12 -26 0 -26 C12 -26 12 -8 0 4Z" fill="${c}" stroke="#16161c" stroke-width="2.5"/><text y="-11" text-anchor="middle" class="pt">${m.ev?'★':'!'}</text></svg></span>${m.ev?`<em data-end="${m.exp}"></em>`:''}${q.nm?`<small>${esc(q.nm)}</small>`:''}</button>`)}
@@ -1180,8 +1199,12 @@ const CITY=(()=>{let fly=null,ok=false,rd,sc,cam,root,ov,pinsEl,legEl,disc={},an
   {const [x,z]=W(372,300);pos.push([x,0,z+1]);items.push('<button class="m3qg" data-goqg aria-label="Aller au QG">🏢 Ton QG</button>')}
   for(const d of secured()){const p=Object.values(PLACE).find(q=>q[2]===d),[x,z]=W(p[0],p[1]);pos.push([x+1.3,1.6,z-1]);items.push('<span class="m3sec" title="Quartier sécurisé">🛡</span>')}
   setPins(items.join(''),pos);return true}
- function goQG(cb){fly={t0:performance.now(),cb};setTimeout(()=>{fly=null},2600)}
- return{update,goQG,get ok(){return ok}}})();
+ function goQG(cb){fly={t0:performance.now(),cb,p:W(372,300),h:2.2,dir:1};setTimeout(()=>{fly=null},2600)}
+ function goDist(d,cb){const p=Object.values(PLACE).find(q=>q[2]===d);if(!p)return cb();fly={t0:performance.now(),cb,p:W(p[0],p[1]),h:1.6,dir:1,hold:1}}
+ function pick(e){const r=rd.domElement.getBoundingClientRect(),v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new T.Raycaster();ray.setFromCamera(v,cam);
+  const pt=new T.Vector3();if(!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),pt))return null;let best=null,bd=2.6;
+  for(const d of DIST){const p=Object.values(PLACE).find(q=>q[2]===d),[x,z]=W(p[0],p[1]),dd=Math.hypot(pt.x-x,pt.z-z);if(dd<bd){bd=dd;best=d}}return best}
+ return{update,goQG,goDist,get ok(){return ok}}})();
 
 /* ---------- écran titre ---------- */
 function splash(){const has=!!S.power,sp=document.createElement('div');sp.id='splash';
@@ -1379,10 +1402,10 @@ const bldCost=b=>Math.ceil(b.c*b.f**BL(b.k));
 const DIST=[...new Set(Object.values(PLACE).map(p=>p[2]))];
 const crimeOf=d=>{S.crime=S.crime||{};if(S.crime[d]==null)S.crime[d]=60;return S.crime[d]};
 const secured=()=>DIST.filter(d=>crimeOf(d)<20);
-const passive=()=>secured().length*0.2*1.18**(Math.min(S.wave,80)-1)*crMul();
+const passive=()=>(secured().length+DIST.filter(isLib).length)*0.2*1.18**(Math.min(S.wave,80)-1)*crMul();
 const crimeCol=c=>c<20?'#2bb673':c<50?'#f2b705':c<80?'#ff7a1a':'#e63946';
 const EVENTS=[['Invasion alien sur le port','Port'],['Panne géante à la centrale','Centrale électrique'],['Monstre géant dans la baie','Docks'],['Pluie de météorites','Collines du Nord'],['Évasion massive à Ferrac','Prison de Ferrac'],['Clones maléfiques à la mairie','Mairie'],['Fuite toxique au laboratoire','Laboratoire']];
-function placeOfName(n){const e=EVENTS.find(x=>x[0]===n);if(e){const p=Object.values(PLACE).find(p=>p[2]===e[1]);return p}return PLACE[n]}
+function placeOfName(n){if(n&&n.includes(' · ')){const dq=n.split(' · ')[0],pp=Object.values(PLACE).find(p=>p[2]===dq);if(pp)return pp}const e=EVENTS.find(x=>x[0]===n);if(e){const p=Object.values(PLACE).find(p=>p[2]===e[1]);return p}return PLACE[n]}
 function pickMissionName(){const w=MIS.map(n=>crimeOf(PLACE[n][2])+10),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(let i=0;i<MIS.length;i++){x-=w[i];if(x<0)return MIS[i]}return MIS[0]}
 function maybeEvent(){const now=Date.now();if(!S.heroes.length)return;S.missions=S.missions.filter(m=>!m.ev||m.exp>now);
  if(S.missions.some(m=>m.ev))return;if(!S.nextEv){S.nextEv=now+rnd(4,8)*60000;return}if(now<S.nextEv)return;
@@ -1401,7 +1424,7 @@ const SKINS=[{k:'verre',n:'Verre bleu',c:['#9fd8ff','#4f8fe6','#1d3f8f'],ok:()=>
  {k:'cosmique',n:'Cosmique',c:['#9ffff0','#2a6fdb','#16083a'],ok:()=>(S.rebirths||0)>=1,how:'1 renaissance'},
  {k:'or',n:'Or massif',c:['#fff3b0','#f5b700','#8a5a00'],ok:()=>(S.skinsOwned||[]).includes('or'),how:'10 Éclats ✦',price:10}];
 const skinOf=()=>SKINS.find(x=>x.k===S.skin&&x.ok())||SKINS[0];
-const trophies=()=>{const t=[];for(const b of [...BOSS,'Docteur Entropie',...S2L.map(a=>a[0])])if((S.album||{})[b])t.push({i:'👑',n:b});for(const[k,n,lb]of ACH)if((S.ach||{})[k+n])t.push({i:'🏆',n:lb});if((S.wb&&S.wb.hp<=0))t.push({i:'🐙',n:'Boss de la semaine'});if(S.mast)t.push({i:'✦',n:'Maîtrise '+S.mast});for(const c of STORY)if(c.w&&(S.stDone||{})[c.w])t.push({i:'📖',n:c.t.split(' · ').pop()});if(S.tourWins)t.push({i:'🏟️',n:'Champion du tournoi ×'+S.tourWins});if(S.nemWins)t.push({i:'😤',n:'Némésis vaincues ×'+S.nemWins});if(S.wkWins)t.push({i:'🗓️',n:'Défis de la semaine ×'+S.wkWins});if((S.setsDone||[]).length)for(const k of S.setsDone){const st=SETS.find(x=>x.k===k);if(st)t.push({i:st.i,n:st.n})}return t};
+const trophies=()=>{const t=[];for(const b of [...BOSS,'Docteur Entropie',...S2L.map(a=>a[0])])if((S.album||{})[b])t.push({i:'👑',n:b});for(const[k,n,lb]of ACH)if((S.ach||{})[k+n])t.push({i:'🏆',n:lb});if((S.wb&&S.wb.hp<=0))t.push({i:'🐙',n:'Boss de la semaine'});if(S.mast)t.push({i:'✦',n:'Maîtrise '+S.mast});for(const d of DIST)if(isLib(d))t.push({i:'🏙️',n:d+' libéré'});for(const c of STORY)if(c.w&&(S.stDone||{})[c.w])t.push({i:'📖',n:c.t.split(' · ').pop()});if(S.tourWins)t.push({i:'🏟️',n:'Champion du tournoi ×'+S.tourWins});if(S.nemWins)t.push({i:'😤',n:'Némésis vaincues ×'+S.nemWins});if(S.wkWins)t.push({i:'🗓️',n:'Défis de la semaine ×'+S.wkWins});if((S.setsDone||[]).length)for(const k of S.setsDone){const st=SETS.find(x=>x.k===k);if(st)t.push({i:st.i,n:st.n})}return t};
 function siegeTick(now){if(!S.heroes.length)return;if(!S.nextSiege){S.nextSiege=now+rnd(10,20)*60000;return}
  if(!S.siege&&now>=S.nextSiege-(45+30*postN('comm'))*1000&&now<S.nextSiege+60000){const avg=S.heroes.reduce((a,h)=>a+heroStr(h),0)/S.heroes.length;
   S.siege={at:S.nextSiege,atk:Math.round(avg*rnd(1.2,2.6)*(1+S.heroes.length*0.15)),boss:BOSS[Math.floor(Math.random()*BOSS.length)]};toast(`🏰 <b>Siège annoncé</b> : ${esc(S.siege.boss)} attaque ta tour dans ${dur((S.siege.at-now)/1000)} !`);if(view==='agence')renderHeroes()}
@@ -1419,7 +1442,7 @@ function fuse(r){const pool=(S.inv||[]).filter(x=>x.r===r&&holderOf(x.id)==null)
 function tickCity(dt){if(!(dt>0))return;
  if(BL('vault')&&!(S.vaultStop>Date.now()))S.vault=Math.min(vaultCap(),(S.vault||0)+vaultRate()*dt);
  {const tp=(S.posts||{}).train||[];for(const id of tp){const h=S.heroes.find(x=>x.id===id);if(h)heroXp(h,(8+h.lvl*2)*dt/60)}}
- siegeTick(Date.now());for(const d of DIST){const c=crimeOf(d);S.crime[d]=Math.min(100,c+dt/120)}S.cr+=passive()*dt;
+ siegeTick(Date.now());for(const d of DIST){const c=crimeOf(d);S.crime[d]=isLib(d)?0:Math.min(100,c+dt/120)}S.cr+=passive()*dt;
  const tr=BL('train')+postN('train');if(tr)for(const h of S.heroes)if(!h.busy)heroXp(h,tr*2*dt/60);KO_S=15*restMul()*(1-0.3*TL('steady'))}
 const teamOf=ids=>ids.map(i=>S.heroes.find(h=>h.id==i)).filter(Boolean);
 const combo=team=>team.length>1?0.05*(new Set(team.map(h=>h.power)).size-1):0;
@@ -1777,6 +1800,7 @@ function resolve(a){const ok=Math.random()<a.ch,team=teamOf(a.team),names=team.m
  const gx=Math.round((a.xp||0)*(ok?1:0.2));if(ok)S.cr+=a.cr;team.forEach(h=>heroXp(h,gx));gainXp(gx*0.5);
  const pl=placeOfName(a.name);if(pl){S.crime[pl[2]]=Math.max(0,crimeOf(pl[2])-(ok?35:10))}bump('missions');if(ok)bump('missionsOk');
  if(a.ev&&ok){dropItem(1);bump('events')}
+ if(a.q&&ok){S.qx=S.qx||{};S.qx[a.q]=Math.max(qLv(a.q),(a.ql||0)+1);S.crime[a.q]=Math.max(0,crimeOf(a.q)-15);if(isLib(a.q)){S.crime[a.q]=0;S.shards=(S.shards||0)+5;S.cr+=a.cr*3;setTimeout(()=>{boom('QUARTIER LIBÉRÉ !','#2bb673','40%',1);sfx('win');toast(`🏙️ <b>${esc(a.q)}</b> est libéré ! ✦ 5 et un gros bonus d’Héroïx.`)},600)}}
  const r={ok,name:a.name,names,cr:ok?a.cr:0,gx,at:Date.now(),rest:restS};S.reports=[r,...(S.reports||[])].slice(0,6);return r}
 function reportHtml(r){const z=r.rest?` · 💤 repos ${dur(r.rest)}`:'';return r.ok?`✅ <b>Mission réussie</b> · ${esc(r.name)} · ${r.names} · +${V(r.cr)} ${XP(r.gx)} chacun${z}`
  :`❌ <b>Échec</b> · ${esc(r.name)} · ${r.names} · ${XP(r.gx)} chacun${z}`}
@@ -1817,7 +1841,7 @@ function renderMap2d(legOnly){
    <path d="M0 -6 L6 -3 L6 4 L0 7 L-6 4 L-6 -3Z" fill="#f5b700" stroke="#16161c" stroke-width="1.5"/><text y="46" text-anchor="middle" class="pl">Ton QG</text></g>
   ${pins}${act}</svg>`;
  $('mapLeg').innerHTML=`  <div class="mapleg"><span><i style="background:#2bb673"></i>Facile</span><span><i style="background:#f2b705"></i>Sérieuse</span><span><i style="background:#ff7a1a"></i>Difficile</span><span><i style="background:#e63946"></i>Extrême</span><span><i style="background:#fff;border-color:#2a6fdb;border-width:3px"></i>Mission en cours</span><span><i style="background:#8e44ad"></i>Événement ★</span></div>
-  <div class="mapleg" style="border-top:0;padding-top:0"><span>🛡 Quartiers sécurisés : <b>${secured().length} / ${DIST.length}</b> · +${V(passive())} par seconde</span><span>Zones : <i style="background:#2bb673"></i>calme <i style="background:#f2b705"></i><i style="background:#ff7a1a"></i><i style="background:#e63946"></i>dangereux</span></div>`}
+  <div class="mapleg" style="border-top:0;padding-top:0"><span>👆 Touche un quartier pour le libérer · 🏙️ Libérés : <b>${DIST.filter(isLib).length} / ${DIST.length}</b></span><span>🛡 Quartiers sécurisés : <b>${secured().length} / ${DIST.length}</b> · +${V(passive())} par seconde</span><span>Zones : <i style="background:#2bb673"></i>calme <i style="background:#f2b705"></i><i style="background:#ff7a1a"></i><i style="background:#e63946"></i>dangereux</span></div>`}
 const REST=[15,30,60,120];
 const restFor=(k,ev,ok)=>Math.round(REST[Math.min(3,Math.max(0,k-1))]*(ev?1.5:1)*(ok?1:1.5)*restMul());
 function advise(m){const taken=new Set(Object.entries(sel).filter(([k])=>k!=m.id).flatMap(([,v])=>v));
@@ -1829,7 +1853,7 @@ function advise(m){const taken=new Set(Object.entries(sel).filter(([k])=>k!=m.id
  return{team:best,full:false}}
 function renderMissions(){
  S.missions=S.missions.filter(m=>m.k);
- while(S.missions.filter(m=>!m.ev).length<4)S.missions.push(genMission());
+ while(S.missions.filter(m=>!m.ev&&!m.q).length<4)S.missions.push(genMission());
  S.active=S.active||[];
  const chosen=new Set(Object.values(sel).flat());
  const free=S.heroes.filter(avail),zzz=S.heroes.filter(h=>!h.busy&&tired(h));
@@ -1970,12 +1994,13 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.sel){const mid=t.dataset.sel,hid=+t.dataset.h,cur=sel[mid]||[];
   sel[mid]=cur.includes(hid)?cur.filter(x=>x!==hid):[...cur,hid];renderMissions()}
  else if(t.dataset.go){const m=S.missions.find(x=>x.id==t.dataset.go),team=teamOf(sel[t.dataset.go]||[]).filter(avail);if(!m||!team.length)return;
-  const mt=m.t*vehMul()*(1-Math.min(.5,paTeam(team,'misT')/100));const a={id:++S.seq,ev:m.ev,k:m.k||1,name:m.name,end:Date.now()+mt*1000,t:mt,ch:chance(team,m),cr:m.cr,xp:m.xp,team:team.map(h=>h.id)};
+  const mt=m.t*vehMul()*(1-Math.min(.5,paTeam(team,'misT')/100));const a={id:++S.seq,q:m.q,ql:m.ql,ev:m.ev,k:m.k||1,name:m.name,end:Date.now()+mt*1000,t:mt,ch:chance(team,m),cr:m.cr,xp:m.xp,team:team.map(h=>h.id)};
   S.active=S.active||[];S.active.push(a);team.forEach(h=>h.busy={end:a.end,mid:a.id});delete sel[m.id];
   S.missions=S.missions.filter(x=>x!==m);openMid=null;close();renderMissions();renderHeroes();renderSolo();save();toast(`🚀 Équipe envoyée : ${esc(m.name)}`)}
  else if('close' in t.dataset)close();
  else if(t.id==='reset')modal(`<h2>Recommencer ?</h2><p>Toute ta progression sera effacée.</p><div class="row"><button class="btn" id="doReset">Tout effacer</button><button class="btn ghost" data-close>Annuler</button></div>`);
  else if(t.id==='doReset'){S=fresh();try{localStorage.removeItem(KEY)}catch(e){}view='combat';close();startScreen()}
+ else if(t.dataset.qgo){const d=t.dataset.qgo;let m=S.missions.find(x=>x.q===d);if(!m){if((S.active||[]).some(x=>x.q===d)||isLib(d))return;m=qMission(d);S.missions.push(m);save()}openMission(m.id)}
  else if(t.dataset.goqg!=null){sfx('click');const go=()=>{view='agence';if(unl('tour'))agTab='tour';renderTabs();renderHeroes();scrollTo(0,0);boom('BIENVENUE AU QG !','#2a6fdb','40%',1)};if(CITY.ok)CITY.goQG(go);else go()}
  else if(t.dataset.v&&!t.disabled){view=t.dataset.v;renderTabs();if(view==='missions')renderMissions();if(view==='agence')renderHeroes();if(view==='defis')renderDefis();scrollTo(0,0)}
 });
@@ -2664,7 +2689,7 @@ function fight(dt){
   R.setFoes&&R.setFoes([]);S.foes=null;foeShown=false;const st=$('stage');st.classList.remove('koflash');void st.offsetWidth;st.classList.add('koflash');R.koHit&&R.koHit();renderSolo();save();return}
  drawFight()}
 function newWave(){S.secondUsed=0;spawn();R.setFoes&&R.setFoes(S.foes);const n=S.foes.length;
- if(isBoss()){boom('BOSS !','#e63946','50%',1);sfx('boss');S.log='Un boss apparaît : '+esc(S.foes[0].name)+' et ses sbires !';const ch=S.foes[0].ch&&STORY.find(c=>c.w===S.foes[0].ch);if(ch)whenFree(()=>storyModal(ch,'in'),700)}
+ if(isBoss()){boom('BOSS !','#e63946','50%',1);sfx('boss');S.log='Un boss apparaît : '+esc(S.foes[0].name)+' et ses sbires !';const ch=S.foes[0].ch&&STORY.find(c=>c.w===S.foes[0].ch);if(ch&&!(S.stIn||{})[ch.w]){S.stIn=S.stIn||{};S.stIn[ch.w]=1;save();whenFree(()=>storyModal(ch,'in'),700)}}
  else if(n>1)S.log=`Vague ${S.wave} : ${n} ennemis arrivent !`}
 let foeShown=false;
 function drawFightSafe(){if(!S.foes||!alive().length)newWave();else if(!foeShown)R.setFoes&&R.setFoes(S.foes);
