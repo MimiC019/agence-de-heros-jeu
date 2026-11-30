@@ -362,6 +362,12 @@ nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
  #splash .logo{animation:logoIn .9s cubic-bezier(.2,1.3,.4,1) both,floaty 3.4s ease-in-out 1s infinite}
  #splash .spsub,#splash .spinfo{animation:riseIn .5s .55s both}#splash .sphero{animation:riseIn .5s .45s both,floaty 2.8s ease-in-out 1s infinite}
  #splash .spgo{animation:riseIn .5s .7s both,goPulse 1.4s ease-in-out 1.3s infinite}#splash .spsave{animation:riseIn .5s .8s both}}
+.edw{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}.edp{position:sticky;top:0;text-align:center}.edp .hart{border:3px solid #16161c;border-radius:14px;height:190px;display:grid;place-items:center;overflow:hidden}.edp .hart svg{height:180px}.edp p{margin:4px 0 0;font-weight:800}
+.edl{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding-right:4px}.edr b{display:block;font-size:13px;margin-bottom:3px}.edc{display:flex;flex-wrap:wrap;gap:5px}
+.edb{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:3px 10px;font:700 13px Nunito,system-ui,sans-serif;cursor:pointer}.edb.on{background:#2a6fdb;color:#fff;border-color:#16161c}
+.eds{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--sw);cursor:pointer}.eds.on{outline:3px solid #2a6fdb;outline-offset:2px}
+@media(max-width:520px){.edw{grid-template-columns:1fr}.edp{position:static}.edp .hart{height:150px;max-width:160px;margin:auto}.edp .hart svg{height:140px}.edl{max-height:none}}
+.cosr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cosb{border:3px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}.cosb .hart{width:100%;height:84px;border-radius:8px;display:grid;place-items:center;overflow:hidden;border:2px solid #16161c}.cosb .hart svg{height:80px}.cosb b{font-size:13px}.cosb small{font-weight:700;color:var(--soft)}.cosb.on{border-color:#2a6fdb;box-shadow:0 0 0 3px rgba(42,111,219,.35)}.cosb:disabled{opacity:.55;cursor:not-allowed}
 .modal{position:fixed;inset:0;background:rgba(10,10,15,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal[hidden]{display:none}.modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0}
 .powers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
@@ -406,7 +412,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
  </section>
  <section id="v-solo" hidden>
   <div class="card">
-   <div class="row" style="justify-content:space-between"><h2>Améliore ton héros</h2><span id="buy1"></span></div>
+   <div class="row" style="justify-content:space-between"><h2>Améliore ton héros</h2><span class="row" style="gap:8px"><button class="btn alt" data-lkedit>🎨 Personnaliser</button><span id="buy1"></span></span></div>
    <p class="muted" id="soloInfo"></p>
    <div class="grid" id="ups"></div>
   </div>
@@ -573,7 +579,12 @@ function genLook(name){const r=hashS(name),q=i=>(r>>>(i*3))&255,f=/girl|lady|wom
  const hair=f?['long','pony','bun','short'][q(1)%4]:LK_HAIR[q(1)%LK_HAIR.length];
  return{g:f?'f':'m',b:f?.9+(q(2)%3)*.05:.95+(q(2)%5)*.08,hair,hc:LK_HC[q(3)%LK_HC.length],helm:LK_HELM[q(4)%LK_HELM.length],mask:['eye','eye','none','full'][q(5)%4],cape:q(6)%3?1:0,c2:LK_C2[q(7)%LK_C2.length],sk:q(8)%5,beard:!f&&q(9)%5===0?1:0}}
 function lookEq(h,who){const L=look(h),e=eqOf(who)||{},q={};let k='';for(const sl in SLOTS){const it=e[sl]&&itemById(e[sl]);if(it){const d=eqDef(it);q[sl]={c:d[1],a:d[2],d:d[3],f:d[4],r:it.r};k+=sl+it.id+'.'+it.r+'.'+(it.m!=null?it.m:'')}}L.eq=q;const s4=setsOf(who).find(x=>x.n>=4);if(s4)L.set4=s4.s.c;L.k+='|'+k+(s4?s4.s.k:'');return L}
-function look(h){const b=LOOKS[h.name]||genLook(h.name||'');return Object.assign({k:h.name||'',pw:h.power},b)}
+const COS=[{n:'Classique',lv:0},{n:'Tenue de nuit',lv:20},{n:'Tenue dorée',lv:40}];
+const mixC=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function look(h){const me=!!(S.myLook&&h.name===S.name&&h.power===S.power),b=me?S.myLook:(LOOKS[h.name]||genLook(h.name||'')),L=Object.assign({k:(h.name||'')+(me?JSON.stringify(S.myLook):''),pw:h.power},b),pc=POW[h.power]?POW[h.power].c:'#2a6fdb';
+ const tone=me?(S.myLook.tone||0):0;if(tone===1)L.suit=mixC(pc,'#16161c',.45);if(tone===2)L.suit=mixC(pc,'#ffffff',.35);
+ const cos=h.cos||0;if(cos===1){L.suit=mixC(pc,'#16161c',.5);L.c2=pc;L.k+='|c1'}if(cos===2){L.c2='#ffcf4a';L.cape=1;L.k+='|c2'}
+ return L}
 const PLACE={'Braquage à la banque centrale':[372,168,'Banque centrale'],'Incendie dans la tour Horizon':[300,120,'Tour Horizon'],'Robot géant sur le port':[640,300,'Port'],
  'Évasion à la prison de Ferrac':[110,90,'Prison de Ferrac'],'Prise d’otages dans le métro':[330,250,'Station de métro'],'Tempête électrique sur la ville':[170,330,'Centrale électrique'],
  'Trafic sur les docks':[700,380,'Docks'],'Le Docteur Néant attaque la mairie':[420,230,'Mairie'],'Course-poursuite sur l’autoroute':[90,215,'Autoroute'],
@@ -619,7 +630,7 @@ const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S)
  let css='';for(const k in M){const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170" preserveAspectRatio="xMidYMid slice">${M[k]()}</svg>`,u=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   css+=`[data-pw=${k}] .hart,[data-pw=${k}] .hdart{background:${u} center/cover no-repeat,radial-gradient(circle at 50% 70%,#fff6 0,transparent 60%),var(--pc)}`}
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)})();
-function figure(color,mini,lk){lk=lk||{};const K='#16161c',f=lk.g==='f',b=lk.b||1,c2=lk.c2||'#f3efe4',hc=lk.hc||'#2b1d14',
+function figure(color,mini,lk){lk=lk||{};if(lk.suit)color=lk.suit;const K='#16161c',f=lk.g==='f',b=lk.b||1,c2=lk.c2||'#f3efe4',hc=lk.hc||'#2b1d14',
  skin=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'][lk.sk==null?0:lk.sk],hair=lk.hair||'short',helm=lk.helm,mask=lk.mask||'eye',
  S=(f?15:19)*b,W=(f?10:15)*b,H=(f?15:15)*b,x=v=>(50+v).toFixed(1),o=`stroke="${K}" stroke-width="2.5" stroke-linejoin="round"`;
  let back='',hairF='',top='',face='';
@@ -839,6 +850,25 @@ function iconSVG(){return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5
  <rect width="512" height="512" fill="url(#g)"/><rect width="512" height="512" fill="url(#d)"/>
  <path d="${burst(256,256,250,190,16,0)}" fill="#fff" opacity=".12"/>${emblem(256,262,1.95)}</svg>`}
 
+
+/* ---------- personnaliser son héros ---------- */
+const ED_OPT={g:[['m','Homme'],['f','Femme']],b:[[.88,'Fin'],[1,'Normal'],[1.15,'Costaud'],[1.32,'Colosse']],
+ hair:[['short','Courts'],['spiky','En pics'],['long','Longs'],['pony','Queue'],['bun','Chignon'],['mohawk','Iroquoise'],['afro','Afro'],['bald','Chauve'],['flame','Flammes'],['crystal','Cristaux'],['leaf','Feuilles']],
+ hc:['#141414','#2b1d14','#6b3e1f','#e0b04a','#ffe14d','#d9d9d9','#f3efe4','#9c2a1a','#ff6fb5','#7b2cbf','#1f5fa8','#2f7a2a'],
+ helm:[[null,'Aucune'],['helmet','Casque'],['hardhat','Casque chantier'],['goggles','Lunettes'],['antenna','Antennes'],['horns','Cornes'],['crown','Couronne'],['tiara','Diadème'],['icecrown','Couronne de glace'],['halo','Auréole'],['phones','Casque audio'],['fins','Nageoires'],['hood','Capuche'],['moon','Lune'],['leaves','Feuillage'],['antlers','Bois'],['diver','Scaphandre'],['dome','Cerveau'],['visor','Visière']],
+ mask:[['eye','Loup'],['full','Intégral'],['none','Sans masque'],['visor','Visière']],cape:[[1,'Avec cape'],[0,'Sans cape']],
+ c2:['#16161c','#f3efe4','#ffcf4a','#c9ccd3','#e63946','#ff6b2c','#2bb673','#2a6fdb','#7ee8ff','#ff3fd8','#7b2cbf','#8b5a2b'],
+ sk:[0,1,2,3,4],tone:[[0,'Normale'],[1,'Sombre'],[2,'Claire']],beard:[[0,'Non'],[1,'Oui']],skirt:[[0,'Non'],[1,'Oui']]};
+const ED_LBL={g:'Silhouette',b:'Carrure',hair:'Coiffure',hc:'Couleur des cheveux',helm:'Coiffe',mask:'Masque',cape:'Cape',c2:'Couleur des gants et bottes',sk:'Teint',tone:'Teinte du costume',beard:'Barbe',skirt:'Jupe'};
+const SKINC=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
+let lkDraft=null;
+function lookEditor(){if(!lkDraft){const cur=look({name:S.name,power:S.power});lkDraft={};for(const k in ED_OPT)lkDraft[k]=cur[k]!=null?cur[k]:(k==='cape'?1:k==='tone'||k==='beard'||k==='skirt'?0:null);if(lkDraft.cape==null)lkDraft.cape=1}
+ const d=lkDraft,pc=POW[S.power].c,pv=Object.assign({pw:S.power},d);if(d.tone===1)pv.suit=mixC(pc,'#16161c',.45);if(d.tone===2)pv.suit=mixC(pc,'#ffffff',.35);
+ const row=k=>{const o=ED_OPT[k];return`<div class="edr"><b>${ED_LBL[k]}</b><div class="edc">${o.map(v=>{const val=Array.isArray(v)?v[0]:v,lab=Array.isArray(v)?v[1]:'',on=String(d[k])===String(val),col=k==='sk'?SKINC[v]:typeof v==='string'&&v[0]==='#'?v:null;
+  return col?`<button class="eds${on?' on':''}" data-lk="${k}:${val}" style="--sw:${col}" aria-label="${ED_LBL[k]} ${col}" aria-pressed="${on}"></button>`:`<button class="edb${on?' on':''}" data-lk="${k}:${val}" aria-pressed="${on}">${lab}</button>`}).join('')}</div></div>`};
+ modal(`<h2>🎨 Ton héros</h2><div class="edw"><div class="edp" data-pw="${S.power}" style="--pc:${pc}"><div class="hart">${figure(pc,0,pv)}</div><p>${esc(S.name)}</p></div>
+  <div class="edl">${Object.keys(ED_OPT).filter(k=>k!=='skirt'||d.g==='f').filter(k=>k!=='beard'||d.g!=='f').map(row).join('')}</div></div>
+  <p class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-lksave>✔ Enregistrer</button><button class="btn alt" data-lkrand>🎲 Au hasard</button><button class="btn ghost" data-lkreset>Look d’origine</button><button class="btn ghost" data-lkclose>Annuler</button></p>`)}
 /* ---------- écran titre ---------- */
 function splash(){const has=!!S.power,sp=document.createElement('div');sp.id='splash';
  const hero=has?figure(POW[S.power].c,0,lookEq({name:S.name,power:S.power},'me')):'';
@@ -1305,6 +1335,7 @@ function heroModal(id){const h=S.heroes.find(x=>x.id===id);if(!h)return;const p=
   <table class="dt"><tr><td>Niveau</td><td>${h.lvl} (${fmt(h.xp||0)} / ${fmt(hxpNeed(h.lvl))} XP)</td></tr><tr><td>Puissance</td><td>💪 ${fmt(heroStr(h))}</td></tr><tr><td>Dégâts au combat</td><td>${fmt(allyOf(h))} par coup</td></tr>
   <tr><td>PV</td><td>${fmt(hpOf(h))} / ${fmt(allyHp(h))}</td></tr><tr><td>Bonus rareté × étoiles</td><td>×${String(R.m).replace('.',',')} × ${String(STAR(h).toFixed(1)).replace('.',',')}</td></tr>
   <tr><td>Contre les ennemis actuels</td><td>${vsTag(h.power)||'—'}</td></tr><tr><td>Missions</td><td>${hist.ok} réussie${hist.ok>1?'s':''} · ${hist.ko} échec${hist.ko>1?'s':''}</td></tr></table></div></div>
+  <h3 style="margin:12px 0 6px">Costume</h3><div class="cosr">${COS.map((c,i)=>{const ok=h.lvl>=c.lv,on=(h.cos||0)===i;return`<button class="cosb${on?' on':''}" data-cos="${h.id}:${i}" ${ok?'':'disabled'} aria-pressed="${on}"><span class="hart" data-pw="${h.power}" style="--pc:${p.c}">${figure(p.c,1,look(Object.assign({},h,{cos:i})))}</span><b>${c.n}</b><small>${ok?(on?'Porté':'Choisir'):'🔒 Niveau '+c.lv}</small></button>`}).join('')}</div>
   <h3 style="margin:12px 0 6px">Équipement</h3><div class="slots4">${Object.keys(SLOTS).map(sl=>slotBox(h.id,sl)).join('')}</div>${setLine(h.id)}
   <div class="row" style="margin-top:14px"><button class="btn ${inSquad(h)?'':'ghost'}" data-squad="${h.id}">${inSquad(h)?'⚔️ Retirer de l’escouade':'⚔️ Mettre dans l’escouade'}</button>
   <button class="btn ghost" data-dismiss="${h.id}" ${h.busy?'disabled title="En mission"':''}>Renvoyer · ${V(dismissVal(h))}${(h.r||0)>=3?' + ✦ 1':''}</button><button class="btn" data-close>Fermer</button></div>`)}
@@ -1546,6 +1577,13 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.equip){const[id,w]=t.dataset.equip.split(':');equip(+id,w==='me'?'me':+w);close();renderSolo();renderHeroes();save()}
  else if(t.dataset.unequip){const[w,sl]=t.dataset.unequip.split(':');const e=w==='me'?S.eq:S.heroes.find(x=>x.id==w).eq;if(e)delete e[sl];close();renderSolo();renderHeroes();save()}
  else if(t.dataset.savemodal!=null)saveModal();
+ else if(t.dataset.lkedit!=null){lkDraft=null;lookEditor()}
+ else if(t.dataset.lk){const [k,v]=t.dataset.lk.split(':'),num=['b','cape','sk','tone','beard','skirt'];lkDraft[k]=v==='null'?null:num.includes(k)?+v:v;if(k==='g'){if(v==='f')lkDraft.beard=0;else lkDraft.skirt=0}lookEditor()}
+ else if(t.dataset.lkrand!=null){for(const k in ED_OPT){const o=ED_OPT[k],v=o[Math.floor(Math.random()*o.length)];lkDraft[k]=Array.isArray(v)?v[0]:v}if(lkDraft.g==='f')lkDraft.beard=0;else lkDraft.skirt=0;lookEditor()}
+ else if(t.dataset.lkreset!=null){delete S.myLook;lkDraft=null;lookEditor()}
+ else if(t.dataset.lkclose!=null){lkDraft=null;$('m').hidden=true}
+ else if(t.dataset.lksave!=null){S.myLook=Object.assign({},lkDraft);lkDraft=null;$('m').hidden=true;save();renderSolo();toast('🎨 Nouveau look enregistré !')}
+ else if(t.dataset.cos){const [id,c]=t.dataset.cos.split(':').map(Number),h=S.heroes.find(x=>x.id===id);if(h&&h.lvl>=COS[c].lv){h.cos=c;save();renderHeroes();renderSolo();heroModal(id)}}
  else if(t.dataset.splash!=null)splash();
  else if(t.dataset.story!=null){const c=STORY.find(x=>x.w===+t.dataset.story);if(c)modal(`<p class="bdt">📖 ${esc(c.t)}</p>${storyPanels(c.in)}${c.out?'<hr class="bdsep">'+storyPanels(c.out):''}<button class="btn" data-close style="margin-top:10px">Fermer</button>`)}
  else if(t.dataset.itemup){const id=+t.dataset.itemup,it=itemById(id);if(!it||(it.up||0)>=5)return;const c=upCost(it);if(S.cr<c)return;S.cr-=c;if(!it.b)it.b=it.v;it.v+=upGain(it);it.up=(it.up||0)+1;toast(`⬆️ ${esc(itemName(it))} : +${it.v} %`);renderTop();renderSolo();renderHeroes();save();itemModal(id)}
@@ -1881,7 +1919,7 @@ const R={};
   else if(w==='staff'){mk(new T.CylinderGeometry(.025,.03,1.5,8),wood,g,0,.25,0);mk(new T.SphereGeometry(.1,16,12),toon(c,{emissive:c,emissiveIntensity:1.3}),g,0,1.02,0);const gl=glow(c,.9);gl.position.y=1.02;g.add(gl)}
   else if(w==='cane'){mk(new T.CylinderGeometry(.018,.018,.95,8),blk,g,0,.45,0);mk(new T.SphereGeometry(.04,10,8),gd,g,0,-.02,0,0)}}
  const LG=(pts,seg)=>new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),seg||20);
- function char(color,bad,boss,ty,lk){ty=ty||'orc';const cfg=VT[ty]||VT.orc,L=bad?{}:(lk||{}),fem=!bad&&L.g==='f',bk=bad?1:(L.b||1);
+ function char(color,bad,boss,ty,lk){if(!bad&&lk&&lk.suit)color=lk.suit;ty=ty||'orc';const cfg=VT[ty]||VT.orc,L=bad?{}:(lk||{}),fem=!bad&&L.g==='f',bk=bad?1:(L.b||1);
   const G=new T.Group(),parts={mats:[]},col=new T.Color(color),pick=a=>a[Math.floor(Math.random()*a.length)];
   const suit=toon(color),dk=col.clone().multiplyScalar(.42),dark=toon(bad?0x1c1824:dk.getHex()),
    acc=toon(bad?0x2c2a36:L.c2?new T.Color(L.c2).getHex():(col.getHSL({}).l>.6?0x23324f:0xf3efe4)),skin=toon(bad?new T.Color(cfg.skin).getHex():L.sk!=null?SKIN[L.sk]:pick(SKIN),bad&&ty==='golem'?{flatShading:true}:{}),gold=toon(0xffcf4a,{emissive:0x5a3a00}),
