@@ -1675,7 +1675,7 @@ function renderMissions(){
    <div class="team"><div class="prog" style="flex:1"><i style="width:${ch*100}%;background:${ch>=1?'#2bb673':ch>=.6?'#f2b705':ch>=.3?'#ff7a1a':'#e63946'}"></i></div>
    <b>${team.length?`💪 ${fmt(power(team))} / ${fmt(m.d)} · ${Math.round(ch*100)} % de réussite`:'Aucun héros choisi'}</b>${cb>0?`<span class="chip">Combo de pouvoirs +${Math.round(cb*100)} %</span>`:''}</div>
    <div class="row"><button class="btn alt" data-advise="${m.id}">⭐ Équipe conseillée</button><button class="btn" data-go="${m.id}" ${team.length?'':'disabled'}>Envoyer ${team.length>1?'l’équipe ('+team.length+' héros)':'en mission'}</button><button class="btn ghost" data-close>Plus tard</button></div>`
-  :'<span class="muted">Aucun héros disponible : ils sont en mission ou au repos.</span>'}${zzz.length?`<p class="meta" style="margin:8px 0 0">💤 Au repos : ${zzz.map(h=>`${esc(h.name)}${h.ko?' K.O.':''} (<span data-end="${h.rest}"></span>)`).join(', ')}</p>`:''}</div>`};
+  :'<p class="muted" style="margin:0 0 8px">Aucun héros disponible : ils sont en mission ou au repos.</p><div class="row"><button class="btn ghost" data-close>Fermer</button></div>'}${zzz.length?`<p class="meta" style="margin:8px 0 0">💤 Au repos : ${zzz.map(h=>`${esc(h.name)}${h.ko?' K.O.':''} (<span data-end="${h.rest}"></span>)`).join(', ')}</p>`:''}</div>`};
  out+=`<p class="muted" style="margin:14px 0 0">${S.missions.length} alertes en ville : touche une épingle « ! » sur la carte pour préparer et lancer une mission.</p>`;
  if(openMid){const m=S.missions.find(x=>x.id===openMid);if(m&&!$('m').hidden){$('mc').innerHTML=cardOf(m)}else openMid=null}
  R.cardOf=cardOf;
@@ -1719,6 +1719,7 @@ function startScreen(){
 
 /* ---------- actions ---------- */
 document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click');
+ if(e.target.id==='m'&&S.power&&!$('mc').querySelector('#svLoad')){close();return}
  {const b=e.target.closest('[data-snd],[data-mus]');if(b){if(b.dataset.snd!=null)S.snd=S.snd===0?1:0;else{S.mus=S.mus===0?1:0;AU.unlock();S.mus?AU.startMusic():AU.stopMusic()}sndBtns();save();return}}
  const op=e.target.closest('[data-open]');if(op){openMission(+op.dataset.open);return}
  const g=e.target.closest('[data-goto]');if(g){const el=$(g.dataset.goto);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flashy');void el.offsetWidth;el.classList.add('flashy')}return}
