@@ -1,0 +1,2 @@
+{"name":"Agence de Héros","short_name":"Agence Héros","description":"Le QG des super-héros : jeu idle de super-héros","lang":"fr","display":"standalone","orientation":"portrait","start_url":"./","scope":"./","background_color":"#1e3a8a","theme_color":"#1e3a8a",
+ "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
