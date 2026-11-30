@@ -860,7 +860,9 @@ function saveModal(){save();const code=enc(S);if($('splash'))$('splash').style.z
  <p id="svMsg" class="meta" role="status"></p><button class="btn ghost" data-close>Fermer</button>`);
  const msg=t=>$('svMsg').textContent=t;let armed=false;
  $('svCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);msg('Code copié ✔')}catch(e){$('svOut').select();msg('Sélectionné : fais Copier.')}};
- $('svFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download='agence-de-heros-'+new Date().toISOString().slice(0,10)+'.txt';a.click();msg('Fichier téléchargé ✔')};
+ $('svFile').onclick=async()=>{const fn='agence-de-heros-'+new Date().toISOString().slice(0,10)+'.txt';
+  try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d){await d.save({filename:fn,data:code});return msg('Fichier enregistré ✔')}}}catch(e){return msg('Téléchargement annulé.')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download=fn;a.click();msg('Fichier téléchargé ✔')};
  $('svIn').oninput=()=>{$('svLoad').disabled=!$('svIn').value.trim();armed=false;$('svLoad').textContent='Charger'};
  $('svPick').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('svIn').value=t;$('svIn').oninput()})};
  $('svLoad').onclick=()=>{let o;try{o=dec($('svIn').value)}catch(e){return msg('Ce code n’est pas valide.')}if(!o||typeof o!=='object'||!('heroes' in o))return msg('Ce code n’est pas une sauvegarde du jeu.');
