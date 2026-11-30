@@ -389,6 +389,14 @@ nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
 .shelf .tro{background:none!important;border:0!important;border-bottom:8px solid #6b4a2f!important;border-radius:0!important;box-shadow:0 6px 0 -2px #4a3220!important;padding:0 0 6px}
 .res .pill{flex:none}.res .pill.lv{flex:1 1 auto;display:flex;align-items:center;gap:6px}.res .pill.lv .prog{flex:1;min-width:40px}
 @media(max-width:430px){.res .pill.lv small{display:none}.res{flex-wrap:nowrap;width:100%}}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}.stt{border:2px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center}.stt span{grid-row:span 2;font-size:22px}.stt small{font-weight:700;color:var(--soft);font-size:12px}.stt b{font-size:15px}
+.comic{background:#fff8e7;border:4px solid #16161c;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#16161c;box-shadow:5px 5px 0 #16161c}
+.cph{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #16161c;padding-bottom:4px}.cph b{font:400 24px Bangers,Impact,sans-serif;letter-spacing:1px;color:#e63946}.cph span{font-weight:800;font-size:13px}
+.cp{border:3px solid #16161c;background:radial-gradient(rgba(42,111,219,.18) 1.4px,transparent 1.8px) 0 0/9px 9px,#fff;display:flex;flex-direction:column;overflow:hidden}.cp.wide{grid-column:1/-1}
+.cpi{position:relative;height:130px;display:flex;align-items:center;justify-content:center}.cpb{height:120px;aspect-ratio:.8}.cpb svg,.cpv svg{height:100%;width:100%}.cpv{height:110px;width:110px}
+.cpw{position:absolute;right:8px;top:6px;font:400 30px Bangers,Impact,sans-serif;color:#ffd23f;-webkit-text-stroke:2px #16161c;transform:rotate(-8deg)}.cpw.red{color:#e63946}.cpw.blue{color:#5ad1ff}.cpw.big{position:static;font-size:62px;-webkit-text-stroke:0;transform:none}
+.cpc{margin:0;border-top:3px solid #16161c;background:#ffd166;padding:6px 8px;font-weight:700;font-size:14px}.cpend{grid-column:1/-1;margin:0;text-align:center;font-weight:800;font-style:italic}
+@media(prefers-reduced-motion:no-preference){.comic .cp{animation:popIn .45s cubic-bezier(.2,1.3,.4,1) both}.comic .cp:nth-of-type(2){animation-delay:.25s}.comic .cp:nth-of-type(3){animation-delay:.5s}.comic .cp:nth-of-type(4){animation-delay:.75s}.cpw{animation:wobble 2.4s ease-in-out infinite}}
 .modal{position:fixed;inset:0;background:rgba(10,10,15,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal[hidden]{display:none}.modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto;margin:0}
 .powers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
@@ -480,6 +488,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
  </section>
 
  <section id="v-defis" hidden>
+  <div class="card statcard"><h2>📰 Ta journée en BD</h2><p class="muted" style="margin:2px 0 10px">Le résumé de tes exploits du jour en cases de BD, et toutes tes statistiques et records.</p><p class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-stats="bd">📰 Lire la BD du jour</button><button class="btn ghost" data-stats="st">📊 Statistiques</button></p></div>
   <div class="card" id="advCard" hidden></div>
   <div class="card" id="wkCard"></div>
   <div class="card" id="tourCard"></div>
@@ -489,7 +498,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
   <div class="card" id="wbCard"></div>
   <div class="card" id="achCard"></div>
   <div class="card" id="albumCard"></div>
-  <div class="card" id="setCard"><h2>⚙️ Réglages</h2><p class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-savemodal>💾 Sauvegarde</button><button class="btn ghost" data-splash>🏠 Écran titre</button></p></div>
+  <div class="card" id="setCard"><h2>⚙️ Réglages</h2><p class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn alt" data-stats="bd">📰 BD du jour & statistiques</button><button class="btn" data-savemodal>💾 Sauvegarde</button><button class="btn ghost" data-splash>🏠 Écran titre</button></p></div>
  </section>
 </main>
 
@@ -1001,6 +1010,24 @@ function runTournament(){const ch=tourChamp();if(!ch)return toast('Il te faut un
 function renderTourCard(){const ch=tourChamp(),done=S.tour&&S.tour.day===dayKey();
  $('tourCard').innerHTML=`<h2>🏟️ Tournoi des héros</h2><p class="muted" style="margin:2px 0 10px">Ton héros le plus fort affronte trois champions venus d’autres agences. Un tournoi par jour. Récompenses : ✦ 1 en demi-finale, ✦ 2 en finale, ✦ 6 pour le titre.${S.tourWins?` Titres gagnés : <b>${S.tourWins}</b>.`:''}</p>
  ${done?`<p><b>Tournoi du jour terminé</b> (${['éliminé au 1er tour','demi-finale','finale','🥇 champion'][S.tour.place]}). Reviens demain !</p>`:ch?`<p class="row"><button class="btn" data-tourgo>🏟️ Lancer le tournoi avec ${esc(ch.name)}</button></p>`:'<p class="muted">Recrute un héros pour participer.</p>'}`}
+
+/* ---------- statistiques, records et page BD du jour ---------- */
+function statsHTML(){const L=S.life||{},D=S.day||{},rec=S.rec||{},best=S.heroes.slice().sort((a,b)=>heroStr(b)-heroStr(a))[0],miss=S.heroes.slice().sort((a,b)=>((b.hist||{}).ok||0)-((a.hist||{}).ok||0))[0],
+ fav=Object.entries(S.album||{}).sort((a,b)=>b[1]-a[1])[0],row=(i,n,v)=>`<div class="stt"><span>${i}</span><small>${n}</small><b>${v}</b></div>`;
+ return`<h3>Aujourd’hui</h3><div class="stg">${row('👊','Vilains vaincus',fmt(D.kills||0))}${row('🌊','Vagues gagnées',fmt(D.waves||0))}${row('👑','Boss battus',fmt(D.bosses||0))}${row('⚡','Ultimes',fmt(D.ults||0))}${row('🤝','Duos',fmt(D.duos||0))}${row('🪙','Héroïx gagnés',fmt(D.cr||0))}${row('🎁','Objets trouvés',fmt(D.items||0))}${row('💤','K.O.',fmt(D.ko||0))}</div>
+ <h3 style="margin-top:12px">Depuis le début</h3><div class="stg">${row('👊','Vilains vaincus',fmt(L.kills||0))}${row('👑','Boss battus',fmt(L.bosses||0))}${row('🏁','Record de vague',S.best)}${row('💥','Plus gros coup',fmt(rec.hit||0))}${row('⚡','Ultimes',fmt(L.ults||0))}${row('🤝','Attaques en duo',fmt(L.duos||0))}${row('🗺️','Missions réussies',fmt(L.missions||0))}${row('😤','Némésis vaincues',fmt(S.nemWins||0))}${row('🏟️','Titres au tournoi',fmt(S.tourWins||0))}${row('🔄','Renaissances',fmt(L.rebirths||0))}${row('🪙','Héroïx gagnés',fmt(L.cr||0))}${row('💤','K.O.',fmt(L.ko||0))}</div>
+ <h3 style="margin-top:12px">Palmarès</h3><div class="stg">${best?row('💪','Héros le plus fort',esc(best.name)+' · '+fmt(heroStr(best))):''}${miss&&(miss.hist||{}).ok?row('🗺️','Roi des missions',esc(miss.name)+' · '+miss.hist.ok):''}${fav?row('🎯','Vilain le plus battu',esc(fav[0])+' ×'+fav[1]):''}${rec.hitOn?row('💥','Plus gros coup sur',esc(rec.hitOn)):''}</div>`}
+function comicDay(src,title){const d=src.d||{},hp=POW[S.power].c,hf=figure(hp,0,lookEq({name:S.name,power:S.power},'me')),gain=(src.w1||S.wave)-(src.w0||S.wave);
+ const pick=S.heroes.slice().sort((a,b)=>heroStr(b)-heroStr(a))[0],pf=pick?figure(POW[pick.power].c,0,look(pick)):'',fav=Object.entries(S.album||{}).sort((a,b)=>b[1]-a[1])[0],ft=fav?typeOf(fav[0]):'troll';
+ const P=(cls,inner,cap)=>`<div class="cp ${cls}"><div class="cpi">${inner}</div>${cap?`<p class="cpc">${cap}</p>`:''}</div>`;
+ return`<div class="comic"><div class="cph"><b>${esc(GAME.name.toUpperCase())}</b><span>${esc(title)}</span></div>
+  ${P('wide','<div class="cpb" style="--pc:'+hp+'">'+hf+'</div><span class="cpw">'+(d.kills?'BAM !':'ZZZ…')+'</span>',d.kills?`${esc(S.name)} a mis <b>${fmt(d.kills)}</b> vilain${d.kills>1?'s':''} hors d’état de nuire${gain>0?` et avancé de <b>${gain}</b> vague${gain>1?'s':''}`:''} !`:`Journée calme pour ${esc(S.name)}… la ville dort.`)}
+  ${P('','<div class="cpv">'+villain(POW[ORDER[0]].c,0,ft).replace(/viewBox="[^"]*"/,'viewBox="20 -8 60 60"')+'</div><span class="cpw red">KRAK !</span>',d.bosses?`<b>${d.bosses}</b> boss renversé${d.bosses>1?'s':''} !`:`Les vilains ont tremblé.`)}
+  ${P('','<span class="cpw big">'+(d.ults?'⚡':'🪙')+'</span>',d.ults?`<b>${d.ults}</b> ultime${d.ults>1?'s':''} déchaîné${d.ults>1?'s':''} !`:`<b>${fmt(d.cr||0)}</b> Héroïx au coffre.`)}
+  ${P('wide',(pick?'<div class="cpb" style="--pc:'+POW[pick.power].c+'">'+pf+'</div>':'')+'<span class="cpw blue">'+(d.duos?'COMBO !':'MERCI !')+'</span>',pick?(d.duos?`${esc(pick.name)} et l’équipe ont réussi <b>${d.duos}</b> attaque${d.duos>1?'s':''} en duo !`:`${esc(pick.name)} veille sur l’agence.`):'L’agence attend ses premiers héros.')}
+  <p class="cpend">${d.ko?`💤 ${d.ko} K.O. aujourd’hui… mais un héros se relève toujours !`:'Aucun K.O. : journée parfaite !'} · À suivre…</p></div>`}
+function statsModal(tab){const hasY=!!S.prevDay;modal(`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn ${tab==='bd'?'':'ghost'}" data-stats="bd">📰 BD du jour</button>${hasY?`<button class="btn ${tab==='bdy'?'':'ghost'}" data-stats="bdy">📰 BD d’hier</button>`:''}<button class="btn ${tab==='st'?'':'ghost'}" data-stats="st">📊 Statistiques</button></div>
+ ${tab==='st'?statsHTML():tab==='bdy'?comicDay(S.prevDay,'Hier · '+S.prevDay.key.split('-').reverse().join('/')):comicDay({d:S.day,w0:S.dayW0,w1:S.wave},'Aujourd’hui · '+dayKey().split('-').reverse().join('/'))}<button class="btn ghost" data-close style="margin-top:12px">Fermer</button>`)}
 /* ---------- écran titre ---------- */
 function splash(){const has=!!S.power,sp=document.createElement('div');sp.id='splash';
  const hero=has?figure(POW[S.power].c,0,lookEq({name:S.name,power:S.power},'me')):'';
@@ -1395,7 +1422,7 @@ const ACH=[['kills',100,'Bats 100 vilains',1],['kills',1000,'Bats 1 000 vilains'
 const lifeVal=k=>k==='maxWave'?Math.max((S.life||{}).maxWave||0,S.best):k==='heroes'?S.heroes.length:(S.life||{})[k]||0;
 const WBN=[['Kraken mécanique','eau'],['Titan de magma','feu'],['Hydre cybernétique','elec'],['Colosse de glace','glace'],['Reine des ombres','ombre'],['Golem astral','lumiere']];
 function newDay(){const today=dayKey();if(S.dayKey===today)return;const y=new Date();y.setDate(y.getDate()-1);
- S.streak=S.dayKey===dayKey(y)?(S.streak||0)+1:1;const first=!S.dayKey;S.dayKey=today;S.day={};
+ S.streak=S.dayKey===dayKey(y)?(S.streak||0)+1:1;const first=!S.dayKey;if(S.dayKey&&S.day)S.prevDay={key:S.dayKey,d:S.day,w0:S.dayW0||S.wave,w1:S.wave};S.dayKey=today;S.day={};S.dayW0=S.wave;
  const pool=QPOOL.slice().sort(()=>Math.random()-.5).slice(0,3);S.quests=pool.map(q=>({k:q.k,n:q.n,t:q.t,done:0}));S.qBonus=0;
  const day=((S.streak-1)%7)+1,cr=Math.ceil(ecoBase()*40*day),sh=day===7?1:0;S.cr+=cr;S.shards=(S.shards||0)+sh;S.chest={day,cr,sh};
  if(S.power)setTimeout(()=>{if(!$('m').hidden){toast(`🎁 Coffre du jour (jour ${day}/7) : +${V(cr)}${sh?' et ✦ 1 Éclat':''}`);return}modal(`<h2>🎁 Coffre du jour !</h2><p>Jour ${day} sur 7 de ta série (${S.streak} jour${S.streak>1?'s':''} d’affilée).</p><p><b>+${V(cr)}</b>${sh?' et <b>✦ 1 Éclat cosmique</b>':''}</p><p class="muted">Reviens demain : le coffre grossit chaque jour, et le 7e jour contient un Éclat.</p><button class="btn" data-close>Merci !</button>`)},400)}
@@ -1722,6 +1749,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.wk){S.wk={week:weekId(),on:t.dataset.wk==='on'?1:0,start:S.wave,done:S.wk&&S.wk.week===weekId()?S.wk.done:0};if(S.wk.on)toast(`${wkRule().i} Défi activé : ${wkRule().n} !`);S.me=Math.min(S.me||maxHp(),maxHp());renderDefis();renderSolo();save()}
  else if(t.dataset.tourgo!=null){if(S.tour&&S.tour.day===dayKey())return;runTournament()}
  else if(t.dataset.pet){const x=PETS.find(q=>q.k===t.dataset.pet);if(!x)return;S.pets=S.pets||[];if(!S.pets.includes(x.k)){if((S.shards||0)<x.p)return;S.shards-=x.p;S.pets.push(x.k);toast(`🐾 ${esc(x.n)} rejoint ton équipe !`);sfx('item')}S.pet=S.pet===x.k&&S.pets.includes(x.k)&&petOf()?null:x.k;save();renderSolo();renderTop()}
+ else if(t.dataset.stats){statsModal(t.dataset.stats)}
  else if(t.dataset.savemodal!=null)saveModal();
  else if(t.dataset.lkedit!=null){lkDraft=null;lookEditor()}
  else if(t.dataset.lk){const [k,v]=t.dataset.lk.split(':'),num=['b','cape','sk','tone','beard','skirt'];lkDraft[k]=v==='null'?null:num.includes(k)?+v:v;if(k==='g'){if(v==='f')lkDraft.beard=0;else lkDraft.skirt=0}lookEditor()}
@@ -2416,17 +2444,17 @@ function fight(dt){
    R.ultimate&&R.ultimate(pw);boom(ULT[pw].toUpperCase()+' !',POW[pw].c,'50%',1);S.log=`⚡ Attaque ultime : ${ULT[pw]} !`}
   else{const m=elMul(S.power,v.el),cr=Math.random()<0.05*TL('crit');d=hitOn(v,wxMul(S.power)*(cr?2:1)*(v.hp<v.max*.3?1+0.2*TL('exec'):1));v.hp-=d;if(cr)setTimeout(()=>boom('CRITIQUE !','#e63946','64%'),200);
    if(has('son'))S.foes.forEach(f=>{if(f!==v&&f.hp>0)f.hp-=d*0.3});
-   setTimeout(()=>{pop('-'+fmt(d)+(m>1?' 💥':m<1?' 🛡':''),true);boom(m>1?'EFFICACE !':WORD[pw],POW[pw].c,'60%')},330)}
+   S.rec=S.rec||{};if(d>(S.rec.hit||0)){S.rec.hit=d;S.rec.hitOn=v.name}setTimeout(()=>{pop('-'+fmt(d)+(m>1?' 💥':m<1?' 🛡':''),true);boom(m>1?'EFFICACE !':WORD[pw],POW[pw].c,'60%')},330)}
   if(has('eau'))S.me=Math.min(maxHp(),S.me+maxHp()*0.05);
   R.attack&&R.attack('me',pw,vi);
   resting().forEach((h,i)=>setTimeout(()=>R.attack&&R.attack('ally'+i,h.power,vi),100*(i+1)));
   {const dl=duosOn();if(dl.length){S.duoC=(S.duoC||0)+1;if(S.duoC>=6){S.duoC=0;const du=dl[Math.floor(Math.random()*dl.length)];let tot=0;for(const f of alive()){const x=hitOn(f,2.5);f.hp-=x;tot+=x}
-   S.st=S.st||{};S.st.duos=(S.st.duos||0)+1;setTimeout(()=>{boom(du[2].toUpperCase()+' !',du[3],'42%',1);pop('-'+fmt(tot)+' 🤝',true);sfx('boom');R.duo&&R.duo(du[0],du[1],du[3])},450);S.log=`🤝 Attaque en duo : ${du[2]} !`}}}
+   S.st=S.st||{};S.st.duos=(S.st.duos||0)+1;bump('duos');setTimeout(()=>{boom(du[2].toUpperCase()+' !',du[3],'42%',1);pop('-'+fmt(tot)+' 🤝',true);sfx('boom');R.duo&&R.duo(du[0],du[1],du[3])},450);S.log=`🤝 Attaque en duo : ${du[2]} !`}}}
   S.foes.forEach((f,i)=>{if(f.hp>0||f.dead)return;f.dead=1;{const e=foeEn(f);S.en=Math.min(100,(S.en||0)+e);setTimeout(()=>pop('+'+e+' % ⚡',false),500)}bump('kills');sfx('coin');if(f.boss)bump('bosses');S.album=S.album||{};S.album[f.name]=(S.album[f.name]||0)+1;const gx=f.xp*(has('lumiere')?1.5:1)*(1+((petOf()||{b:{}}).b.xp||0)/100)*(f.nem?5:1)*(wkOn('rapide')?2:1);
-   const gc=f.cr*crMul();S.cr+=gc;S.log=`${f.boss?'BOSS ':''}${esc(f.name)} vaincu ! +${V(gc)} ${XP(gx)}`;if(f.nem){S.cr+=gc*9;dropItem(2);S.nemWins=(S.nemWins||0)+1;S.nem=null;setTimeout(()=>boom('NÉMÉSIS VAINCUE !','#e63946','40%',1),400);S.log=`😤 ${esc(f.name)} est enfin vaincu(e) ! Grosse récompense.`}
+   const gc=f.cr*crMul();S.cr+=gc;bump('cr',gc);if(f.nem)bump('nem');S.log=`${f.boss?'BOSS ':''}${esc(f.name)} vaincu ! +${V(gc)} ${XP(gx)}`;if(f.nem){S.cr+=gc*9;dropItem(2);S.nemWins=(S.nemWins||0)+1;S.nem=null;setTimeout(()=>boom('NÉMÉSIS VAINCUE !','#e63946','40%',1),400);S.log=`😤 ${esc(f.name)} est enfin vaincu(e) ! Grosse récompense.`}
    else if(Math.random()<(f.boss?0.4:0.03)*dropMul())dropItem(f.boss?1:0);gainXp(gx);resting().forEach(h=>heroXp(h,f.xp*0.25));
    const fm=R.getFoe&&R.getFoe(i);setTimeout(()=>R.killMesh&&R.killMesh(fm),330);if(f.boss){boom('VICTOIRE !','#2bb673','50%',1);setTimeout(()=>sfx('win'),300)}if(f.ch&&!(S.stDone||{})[f.ch]){S.stDone=S.stDone||{};S.stDone[f.ch]=1;const ch=STORY.find(c=>c.w===f.ch);S.shards=(S.shards||0)+ch.rw;save();whenFree(()=>storyModal(ch,'out'),1400)}});
-  if(!alive().length){S.me=Math.min(maxHp(),S.me+maxHp()*0.25);resting().forEach(h=>h.hp=Math.min(allyHp(h),hpOf(h)+allyHp(h)*0.25));S.wave++;S.best=Math.max(S.best,S.wave);checkMeet();wkCheck();
+  if(!alive().length){S.me=Math.min(maxHp(),S.me+maxHp()*0.25);resting().forEach(h=>h.hp=Math.min(allyHp(h),hpOf(h)+allyHp(h)*0.25));S.wave++;S.best=Math.max(S.best,S.wave);checkMeet();wkCheck();bump('waves');
    if(S.wave%5===0)renderSolo();nextAt=Date.now()+2900;
    if(R.travel){let nz;const xmz=isXmas();do{nz=Math.floor(Math.random()*R.zoneCount)}while((nz===(S.zone||0)||(R.zoneXm&&R.zoneXm(nz)&&!xmz))&&R.zoneCount>1);if(xmz&&R.zoneXm&&!R.zoneXm(S.zone||0)&&Math.random()<.35)nz=R.zoneCount-1;S.zone=nz;S.wx=rollWx(nz);setTimeout(()=>{R.setWeather&&R.setWeather(S.wx);if(S.wx!=='clair')setTimeout(()=>toast(wxTxt()),1200);renderSolo()},1400);$('wave').textContent='Zone nettoyée !';$('foeN').textContent='Aucun ennemi';$('foeHp').style.width='0%';$('foeHpT').textContent='';$('foeEl').textContent='';
     setTimeout(()=>{R.travel(nz);$('wave').textContent='En route…';setTimeout(()=>boom('→ '+R.zoneName(nz),'#2a6fdb','50%',1),300)},1150)}$('meHp').style.width=Math.max(0,S.me/maxHp()*100)+'%';$('log').innerHTML=S.log;return}}
@@ -2437,7 +2465,7 @@ function fight(dt){
    return}
   if(has('ombre')&&Math.random()<0.25){setTimeout(()=>boom('ESQUIVE !','#4b2f73','18%'),150);return}
   S.me-=f.atk*(1-0.04*TL('armor')-synB('def'));if(S.me<=0&&TL('second')&&!S.secondUsed){S.me=1;S.secondUsed=1;setTimeout(()=>boom('SECONDE CHANCE !','#f2b705','20%',1),150)}setTimeout(()=>{pop('-'+fmt(f.atk),false);boom('BAM !','#7b2cbf','18%')},150)}});
- if(S.me<=0){{const kf=tgt();if(kf&&!kf.boss&&!kf.nem&&!S.nem){const base=kf.name.split(' ')[0];S.nem={name:base+' '+NEMS[Math.floor(Math.random()*NEMS.length)],t:kf.t,el:kf.el,c:kf.c,at:Math.max(1,S.wave-3)+6};setTimeout(()=>toast(`😠 <b>${esc(S.nem.name)}</b> est devenu(e) ta némésis ! Il/elle reviendra plus fort(e) vers la vague ${S.nem.at}.`),600)}else if(kf&&kf.nem&&S.nem){S.nem.lv=(S.nem.lv||1)+1;S.nem.at=Math.max(1,S.wave-3)+6}}
+ if(S.me<=0){bump('ko');{const kf=tgt();if(kf&&!kf.boss&&!kf.nem&&!S.nem){const base=kf.name.split(' ')[0];S.nem={name:base+' '+NEMS[Math.floor(Math.random()*NEMS.length)],t:kf.t,el:kf.el,c:kf.c,at:Math.max(1,S.wave-3)+6};setTimeout(()=>toast(`😠 <b>${esc(S.nem.name)}</b> est devenu(e) ta némésis ! Il/elle reviendra plus fort(e) vers la vague ${S.nem.at}.`),600)}else if(kf&&kf.nem&&S.nem){S.nem.lv=(S.nem.lv||1)+1;S.nem.at=Math.max(1,S.wave-3)+6}}
   S.log=`${esc(tgt().name)} t’a mis K.O. ! 💤 Repos puis retraite de 3 vagues.`;S.wave=Math.max(1,S.wave-3);S.me=0;S.koUntil=Date.now()+KO_S*1000;
   R.setFoes&&R.setFoes([]);S.foes=null;foeShown=false;const st=$('stage');st.classList.remove('koflash');void st.offsetWidth;st.classList.add('koflash');R.koHit&&R.koHit();renderSolo();save();return}
  drawFight()}
