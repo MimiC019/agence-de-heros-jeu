@@ -1033,13 +1033,13 @@ function statsModal(tab){const hasY=!!S.prevDay;modal(`<div class="row" style="g
  ${tab==='st'?statsHTML():tab==='bdy'?comicDay(S.prevDay,'Hier · '+S.prevDay.key.split('-').reverse().join('/')):comicDay({d:S.day,w0:S.dayW0,w1:S.wave},'Aujourd’hui · '+dayKey().split('-').reverse().join('/'))}<button class="btn ghost" data-close style="margin-top:12px">Fermer</button>`)}
 
 /* ---------- déblocage progressif ---------- */
-const UNL={defis:{w:3,n:'Onglet Défis',i:'🏆',d:'Coffre du jour, quêtes, histoire, BD du jour et succès'},missions:{w:5,n:'Missions',i:'🗺️',d:'Envoie tes héros en mission dans la ville'},
- custom:{lv:3,n:'Personnaliser ton héros',i:'🎨',d:'Change le look de ton héros'},talents:{lv:5,n:'Arbre de talents',i:'🌳',d:'Des bonus permanents à choisir'},
- items:{w:8,n:'Équipement',i:'🧤',d:'Gants, capes, masques et bottes à trouver sur les vilains'},meteo:{w:12,n:'Météo et nuit',i:'⛅',d:'Pluie, orage, neige et nuit changent les pouvoirs'},
- tour:{w:15,n:'Tour de l’agence',i:'🏢',d:'Salles, coffre, postes, forge et trophées'},nemesis:{w:15,n:'Némésis',i:'😠',d:'Le vilain qui t’a battu revient plus fort'},
- pets:{w:20,n:'Compagnons',i:'🐾',d:'Un compagnon qui combat à tes côtés'},wb:{w:20,n:'Boss de la semaine',i:'🐙',d:'Un boss géant à affronter chaque semaine'},
- tournoi:{w:25,n:'Tournoi des héros',i:'🏟️',d:'Ton meilleur héros affronte d’autres agences'},hebdo:{w:30,n:'Défi de la semaine',i:'🗓️',d:'Une règle spéciale chaque semaine'},
- vehicules:{w:35,n:'Véhicules',i:'🚀',d:'Des missions plus rapides'}};
+const UNL={defis:{w:10,n:'Onglet Défis',i:'🏆',d:'Coffre du jour, quêtes, histoire, BD du jour et succès'},missions:{w:15,n:'Missions',i:'🗺️',d:'Envoie tes héros en mission dans la ville'},
+ custom:{lv:5,n:'Personnaliser ton héros',i:'🎨',d:'Change le look de ton héros'},talents:{lv:10,n:'Arbre de talents',i:'🌳',d:'Des bonus permanents à choisir'},
+ items:{w:20,n:'Équipement',i:'🧤',d:'Gants, capes, masques et bottes à trouver sur les vilains'},meteo:{w:30,n:'Météo et nuit',i:'⛅',d:'Pluie, orage, neige et nuit changent les pouvoirs'},
+ tour:{w:40,n:'Tour de l’agence',i:'🏢',d:'Salles, coffre, postes, forge et trophées'},nemesis:{w:45,n:'Némésis',i:'😠',d:'Le vilain qui t’a battu revient plus fort'},
+ pets:{w:50,n:'Compagnons',i:'🐾',d:'Un compagnon qui combat à tes côtés'},wb:{w:60,n:'Boss de la semaine',i:'🐙',d:'Un boss géant à affronter chaque semaine'},
+ tournoi:{w:70,n:'Tournoi des héros',i:'🏟️',d:'Ton meilleur héros affronte d’autres agences'},hebdo:{w:80,n:'Défi de la semaine',i:'🗓️',d:'Une règle spéciale chaque semaine'},
+ vehicules:{w:90,n:'Véhicules',i:'🚀',d:'Des missions plus rapides'}};
 const unl=k=>{const u=UNL[k];return!u||((!u.w||(S.best||1)>=u.w)&&(!u.lv||(S.lvl||1)>=u.lv))};
 function lockHTML(k){const u=UNL[k],pct=Math.min(100,u.w?((S.best||1)/u.w*100):((S.lvl||1)/u.lv*100));
  return`<div class="lockc"><span class="lki">🔒</span><div><b>${u.i} ${u.n}</b><small>${u.d}</small><small class="lkw">Se débloque ${u.w?`à la vague <b>${u.w}</b> (record : ${S.best||1})`:`au niveau <b>${u.lv}</b> (tu es niveau ${S.lvl||1})`}</small><div class="prog"><i style="width:${pct}%"></i></div></div></div>`}
