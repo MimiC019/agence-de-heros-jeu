@@ -2975,11 +2975,11 @@ function look(h){const me=!!(S.myLook&&h.name===S.name&&h.power===S.power),b=me?
  const tone=me?(S.myLook.tone||0):0;if(tone===1)L.suit=mixC(pc,'#16161c',.45);if(tone===2)L.suit=mixC(pc,'#ffffff',.35);
  const cos=h.cos||0;if(cos===1){L.suit=mixC(pc,'#16161c',.5);L.c2=pc;L.k+='|c1'}if(cos===2){L.c2='#ffcf4a';L.cape=1;L.k+='|c2'}
  return L}
-const PLACE={'Braquage à la banque centrale':[372,168,'Banque centrale'],'Incendie dans la tour Horizon':[300,120,'Tour Horizon'],'Robot géant sur le port':[640,300,'Port'],
+const PLACE={'Braquage à la banque centrale':[390,100,'Banque centrale'],'Incendie dans la tour Horizon':[245,185,'Tour Horizon'],'Robot géant sur le port':[640,300,'Port'],
  'Évasion à la prison de Ferrac':[110,90,'Prison de Ferrac'],'Prise d’otages dans le métro':[330,250,'Station de métro'],'Tempête électrique sur la ville':[170,330,'Centrale électrique'],
- 'Trafic sur les docks':[700,380,'Docks'],'Le Docteur Néant attaque la mairie':[420,230,'Mairie'],'Course-poursuite sur l’autoroute':[90,215,'Autoroute'],
- 'Météorite en approche':[230,60,'Collines du Nord'],'Laboratoire secret en feu':[520,90,'Laboratoire'],'La Reine des Rats sort des égouts':[250,400,'Vieux quartier'],
- 'Pont suspendu qui s’effondre':[545,240,'Pont suspendu'],'Cambriolage au musée':[470,165,'Musée']};
+ 'Trafic sur les docks':[700,380,'Docks'],'Le Docteur Néant attaque la mairie':[395,300,'Mairie'],'Course-poursuite sur l’autoroute':[90,215,'Autoroute'],
+ 'Météorite en approche':[230,60,'Collines du Nord'],'Laboratoire secret en feu':[520,120,'Laboratoire'],'La Reine des Rats sort des égouts':[250,400,'Vieux quartier'],
+ 'Pont suspendu qui s’effondre':[545,240,'Pont suspendu'],'Cambriolage au musée':[470,410,'Musée']};
 const MIS=['Braquage à la banque centrale','Incendie dans la tour Horizon','Robot géant sur le port','Évasion à la prison de Ferrac','Prise d’otages dans le métro','Tempête électrique sur la ville','Trafic sur les docks','Le Docteur Néant attaque la mairie','Course-poursuite sur l’autoroute','Météorite en approche','Laboratoire secret en feu','La Reine des Rats sort des égouts','Pont suspendu qui s’effondre','Cambriolage au musée'];
 const KEY='agence-heros-v1';
 const $=id=>document.getElementById(id);
@@ -3694,7 +3694,7 @@ function distModal(d){const L=qLv(d),c=crimeOf(d),m=S.missions.find(x=>x.q===d),
  ${isLib(d)?'':a?'<p class="meta">Ton équipe est sur place. Reviens quand elle aura terminé.</p>':`<p class="row" style="margin-top:10px;gap:8px"><button class="btn" data-qgo="${esc(d)}">🚀 ${m?'Continuer l’opération':'Préparer l’opération '+(L+1)}</button><button class="btn ghost" data-close>Plus tard</button></p>`}
  ${a||isLib(d)?'<button class="btn ghost" data-close>Fermer</button>':''}<p class="meta" style="margin-top:8px">Libération : <b>${L} / 10</b> · récompense finale : ✦ 5 et un gros bonus d’Héroïx.</p></div>`)}
 /* ---------- carte 3D de la ville ---------- */
-const CITY=(()=>{let zoomV=1.45,pts=new Map(),pinch0=null,fly=null,zoneD=null,zg=null,hud,ok=false,rd,sc,cam,downAt=null,root,ov,pinsEl,legEl,disc={},anim=[],cars=[],drag=null,yaw=0,yawT=0,raf=0,last=0;const T=window.THREE;
+const CITY=(()=>{let zoomV=1.45,panX=0,panZ=0,pan0=null,pts=new Map(),pinch0=null,fly=null,zoneD=null,zg=null,hud,ok=false,rd,sc,cam,downAt=null,root,ov,pinsEl,legEl,disc={},anim=[],cars=[],drag=null,yaw=0,yawT=0,raf=0,last=0;const T=window.THREE;
  const W=(x,y)=>[(x-400)/16.5,(y-230)/16.5];const SC=20/16.5;
  const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.05,flatShading:true},o||{}));
  const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||root).add(o);return o};
@@ -3768,7 +3768,7 @@ const CITY=(()=>{let zoomV=1.45,pts=new Map(),pinch0=null,fly=null,zoneD=null,zg
   for(let i=0;i<7;i++){const [bx2,bz2]=W(620+i*14,240+i*28);const b=cyl(.08,.1,.22,i%2?0xe63946:0x2bb673,bx2+2.4,bz2,0,8);anim.push(t=>{b.position.y=.08+Math.sin(t*2+i)*.04;b.rotation.z=Math.sin(t*1.6+i)*.12})}
   const riv=new T.Shape();[[0,290],[120,270],[220,300],[330,280],[420,262],[500,250],[600,250],[600,232],[500,232],[420,244],[330,262],[220,282],[120,252],[0,272]].forEach(([a,b],i)=>{const [x,z]=W(a,b);i?riv.lineTo(x,-z):riv.moveTo(x,-z)});
   const rv=add(new T.ShapeGeometry(riv),water,0,.03,0);rv.rotation.x=-Math.PI/2;rv.castShadow=false;anim.push(t=>{water.opacity=.88+Math.sin(t*2)*.04});
-  const roads=[[110,230,590,230],[330,20,330,440],[110,120,560,120],[110,360,560,360],[450,60,450,300]];
+  const roads=[[110,230,590,230],[330,20,330,440],[110,120,560,120],[110,360,560,360],[450,60,450,440]];
   const RS=roads.map(([a,b,c,d])=>{const [x1,z1]=W(a,b),[x2,z2]=W(c,d);return{x1,z1,x2,z2,v:x1===x2}});
   const segD=(x,z,r)=>{if(r.v){const t=Math.max(Math.min(r.z1,r.z2),Math.min(Math.max(r.z1,r.z2),z));return Math.hypot(x-r.x1,z-t)}const t=Math.max(Math.min(r.x1,r.x2),Math.min(Math.max(r.x1,r.x2),x));return Math.hypot(x-t,z-r.z1)};
   const inPoly=(px,py,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))c=!c}return c};
@@ -3812,7 +3812,7 @@ const CITY=(()=>{let zoomV=1.45,pts=new Map(),pinch0=null,fly=null,zoneD=null,zg
    const pm=new T.InstancedMesh(new T.CylinderGeometry(.018,.022,.6,6),M(0x2a2a33),LP.length),bm=new T.InstancedMesh(new T.SphereGeometry(.05,8,6),new T.MeshStandardMaterial({color:0xfff2b0,emissive:0xffd860,emissiveIntensity:.8}),LP.length),o=new T.Object3D();
    LP.forEach(([x,z],i)=>{o.position.set(x,.3,z);o.updateMatrix();pm.setMatrixAt(i,o.matrix);o.position.set(x,.62,z);o.updateMatrix();bm.setMatrixAt(i,o.matrix)});root.add(pm);root.add(bm)}
   // îlots d'immeubles
-  const blocks=[[150,130,90,70],[270,150,70,90],[350,140,60,50],[430,140,80,60],[400,200,60,60],[300,200,60,80],[190,250,80,60],[220,370,90,60],[470,40,100,70],[80,60,80,60],[140,300,70,60]];
+  const blocks=[[150,130,90,70],[340,385,80,55],[535,380,45,55],[270,150,50,60],[430,140,80,60],[400,200,60,60],[300,200,60,80],[190,250,80,60],[220,370,90,60],[470,40,100,70],[80,60,80,60],[140,300,70,60]];
   const cols=['#6a5a8a','#4d6a90','#8a6b5b','#5b8a7b','#9a7a4a','#7a8aa0','#b0705a'];
   const LM=[...DIST.map(d=>{const p=Object.values(PLACE).find(q=>q[2]===d);return W(p[0],p[1])})];
   const rrect=(w,d,r)=>{const sh=new T.Shape(),x=-w/2,y=-d/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+d-r);sh.quadraticCurveTo(x+w,y+d,x+w-r,y+d);sh.lineTo(x+r,y+d);sh.quadraticCurveTo(x,y+d,x,y+d-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return sh};
@@ -3829,11 +3829,11 @@ const CITY=(()=>{let zoomV=1.45,pts=new Map(),pinch0=null,fly=null,zoneD=null,zg
   for(const d of DIST){const p=Object.values(PLACE).find(q=>q[2]===d);const [x,z]=W(p[0],p[1]);landmark(d,x,z);
    const dm=new T.Mesh(new T.CircleGeometry(1.9,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));dm.rotation.x=-Math.PI/2;dm.position.set(x,.05,z);root.add(dm);disc[d]=dm}
   map.appendChild(rd.domElement);ov=document.createElement('div');ov.className='m3ov';map.appendChild(ov);pinsEl=document.createElement('div');pinsEl.className='m3pins';ov.appendChild(pinsEl);hud=document.createElement('div');hud.className='m3hud';ov.appendChild(hud);
-  const el=rd.domElement;el.style.touchAction='pan-y';el.addEventListener('pointerdown',()=>{},{passive:true});
+  const el=rd.domElement;el.style.touchAction='none';el.style.cursor='grab';el.addEventListener('pointerdown',()=>{},{passive:true});
   el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y0:yawT};downAt={x:e.clientX,y:e.clientY,t:performance.now()}});
   el.addEventListener('pointerup',e=>{if(!downAt||fly)return;const mv=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y);downAt=null;if(mv>8)return;const d=pick(e);if(d&&!zoneD){sfx('click');goDist(d)}});window.addEventListener('pointerup',()=>drag=null);
   el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoomV};downAt=null}});
-  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2&&pinch0&&!zoneD){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomV=Math.max(.7,Math.min(1.7,pinch0.z*pinch0.d/Math.max(20,d)))}});
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pv=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1&&!zoneD&&!fly&&(e.buttons||e.pointerType==='touch')){const k=zoomV*.055*(600/Math.max(300,el.clientWidth));panX=Math.max(-16,Math.min(16,panX-(e.clientX-pv[0])*k));panZ=Math.max(-11,Math.min(11,panZ-(e.clientY-pv[1])*k*1.3))}if(pts.size===2&&pinch0&&!zoneD){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomV=Math.max(.7,Math.min(1.7,pinch0.z*pinch0.d/Math.max(20,d)))}});
   const ptUp=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null};el.addEventListener('pointerup',ptUp);el.addEventListener('pointercancel',ptUp);
   el.addEventListener('wheel',e=>{if(zoneD)return;e.preventDefault();zoomV=Math.max(.7,Math.min(1.7,zoomV*(e.deltaY>0?1.08:.93)))},{passive:false});
   const zb=document.createElement('div');zb.className='m3zoom';zb.innerHTML='<button data-mzoom="-1" aria-label="Zoomer">＋</button><button data-mzoom="1" aria-label="Dézoomer">−</button>';ov.appendChild(zb);
@@ -3844,9 +3844,9 @@ const CITY=(()=>{let zoomV=1.45,pts=new Map(),pinch0=null,fly=null,zoneD=null,zg
  function setPins(html,pos){pinsEl.innerHTML=html;pinPos.length=0;pos.forEach(p=>pinPos.push(p))}
  function loop(now){raf=requestAnimationFrame(loop);if($('v-missions').hidden)return;const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
   yaw=0;const sway=0;const R=w=>w<520;const narrow=($('map').clientWidth||600)<520;
-  const a=yaw+sway,hh=Math.atan(Math.tan(18*Math.PI/180)*cam.aspect),D=(narrow?15.5:18)*zoomV/Math.tan(hh),pit=narrow?1.12:.92;cam.position.set(Math.sin(a)*D*Math.cos(pit),D*Math.sin(pit),Math.cos(a)*D*Math.cos(pit));cam.lookAt(1.6,0,narrow?0:.6);
+  const a=yaw+sway,hh=Math.atan(Math.tan(18*Math.PI/180)*cam.aspect),D=(narrow?15.5:18)*zoomV/Math.tan(hh),pit=narrow?1.12:.92;cam.position.set(Math.sin(a)*D*Math.cos(pit)+panX,D*Math.sin(pit),Math.cos(a)*D*Math.cos(pit)+panZ);cam.lookAt(1.6+panX,0,(narrow?0:.6)+panZ);
   if(fly){if(fly.done&&fly.hold&&!zoneD&&fly.dir===1){fly.dir=-1;fly.t0=now}
-   const k=Math.min(1,(now-fly.t0)/900),e0=k*k*(3-2*k),e=fly.dir===-1?1-e0:e0,[qx,qz]=fly.p,o=fly.off||[1.8,fly.h+1.2,3],tgt=new T.Vector3(qx+o[0],o[1],qz+o[2]);const lk0=fly.from?new T.Vector3(fly.from.p[0],0,fly.from.p[1]+.4):new T.Vector3(1.6,0,narrow?0:.6);if(fly.from)cam.position.set(fly.from.p[0]+fly.from.off[0],fly.from.off[1],fly.from.p[1]+fly.from.off[2]);cam.position.lerp(tgt,e);const lk=lk0.lerp(new T.Vector3(qx,fly.off?0:fly.h*.5,qz+(fly.off?.4:0)),e);cam.lookAt(lk);
+   const k=Math.min(1,(now-fly.t0)/900),e0=k*k*(3-2*k),e=fly.dir===-1?1-e0:e0,[qx,qz]=fly.p,o=fly.off||[1.8,fly.h+1.2,3],tgt=new T.Vector3(qx+o[0],o[1],qz+o[2]);const lk0=fly.from?new T.Vector3(fly.from.p[0],0,fly.from.p[1]+.4):new T.Vector3(1.6+panX,0,(narrow?0:.6)+panZ);if(fly.from)cam.position.set(fly.from.p[0]+fly.from.off[0],fly.from.off[1],fly.from.p[1]+fly.from.off[2]);cam.position.lerp(tgt,e);const lk=lk0.lerp(new T.Vector3(qx,fly.off?0:fly.h*.5,qz+(fly.off?.4:0)),e);cam.lookAt(lk);
    if(fly.dir===1&&k>=1&&!fly.done){fly.done=1;fly.cb&&fly.cb()}if(fly.dir===-1&&k>=1)fly=null}
   anim.forEach(f=>f(t));for(const c of cars){c.p=(c.p+c.v*dt*(c.dir))%1;if(c.p<0)c.p+=1;c.o.position.set(c.x1+(c.x2-c.x1)*c.p+(c.vert?c.lane:0),0,c.z1+(c.z2-c.z1)*c.p+(c.vert?0:c.lane));c.o.rotation.y=(c.vert?Math.PI/2:0)+(c.dir<0?Math.PI:0)}
   rd.render(sc,cam);
