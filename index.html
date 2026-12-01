@@ -376,24 +376,30 @@ nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
 .adv{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;padding:26px 10px 12px;border:3px solid #16161c;border-radius:14px;position:relative;overflow:hidden;
  background:radial-gradient(circle at 12% 30%,#fff 0 1.2px,transparent 2px) 0 0/46px 46px,radial-gradient(circle at 60% 70%,#fff 0 1px,transparent 1.8px) 0 0/34px 34px,linear-gradient(180deg,#0e1f45,#1c3a6e 70%,#e8f2ff 70.2%,#ffffff)}
 .adv::before{content:"";position:absolute;left:-10px;right:-10px;top:4px;height:14px;background:radial-gradient(circle at 50% 70%,#ffd23f 0 3.5px,transparent 4.5px) 0 0/28px 14px,radial-gradient(circle at 50% 70%,#e63946 0 3.5px,transparent 4.5px) 14px 0/28px 14px;border-top:2px solid #16161c;border-radius:50%}
-.advd{aspect-ratio:1;border:2.5px solid #16161c;border-radius:8px;color:#fff;font:400 22px Bangers,Impact,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:3px 3px 0 #16161c;position:relative;overflow:visible;padding:0;
- --pc:#c1121f;--rb:#ffd23f;background:repeating-linear-gradient(45deg,var(--pc) 0 8px,color-mix(in srgb,var(--pc) 78%,#000) 8px 16px)}
-.advd::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:18%;transform:translateX(-50%);background:var(--rb);box-shadow:inset 2px 0 rgba(255,255,255,.5),inset -2px 0 rgba(0,0,0,.15)}
-.advd::after{content:"";position:absolute;left:0;right:0;top:50%;height:18%;transform:translateY(-50%);background:var(--rb);box-shadow:inset 0 2px rgba(255,255,255,.5),inset 0 -2px rgba(0,0,0,.15)}
-.advd.p1{--pc:#1f7a43;--rb:#e63946;background:radial-gradient(circle,#fff 0 2px,transparent 2.6px) 0 0/12px 12px,#1f7a43}
-.advd.p2{--pc:#1d4ed8;--rb:#f3f3f3;background:repeating-linear-gradient(90deg,#1d4ed8 0 7px,#2f62e8 7px 14px)}
-.advd.p3{--pc:#7b2cbf;--rb:#ffd23f;background:radial-gradient(circle at 30% 30%,#ffd23f 0 1.6px,transparent 2.2px) 0 0/14px 14px,radial-gradient(circle at 70% 70%,#fff 0 1.2px,transparent 1.8px) 0 0/14px 14px,#7b2cbf}
-.advd.p4{--pc:#f3efe4;--rb:#c1121f;background:repeating-linear-gradient(-45deg,#f3efe4 0 6px,#e63946 6px 9px);color:#16161c}
-.advd.sp{--rb:#e63946;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),transparent 60%),repeating-linear-gradient(45deg,#f5c542 0 8px,#e8a91c 8px 16px)}
-.advd .bw{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:20px;line-height:1;z-index:2;filter:drop-shadow(1px 1px 0 #16161c)}
-.advd .tg{position:relative;z-index:2;min-width:30px;height:30px;padding:0 4px;border-radius:50%;background:#fffaf0;color:#16161c;border:2px solid #16161c;display:grid;place-items:center;font-size:19px;line-height:1;box-shadow:1px 1px 0 #16161c}
-.advd i{position:absolute;right:-6px;bottom:-6px;z-index:3;font-style:normal;font-size:14px;line-height:1;background:#fffaf0;border:2px solid #16161c;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.advd{aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;position:relative;color:#fff;font:400 22px Bangers,Impact,sans-serif;
+ --bg:repeating-linear-gradient(45deg,#c1121f 0 8px,#9a0e18 8px 16px);--rb:#ffd23f}
+.advd .gf{position:absolute;inset:0}
+.advd .fr,.advd .tp,.advd .sd{position:absolute;background:var(--bg);border:2px solid #16161c;box-sizing:border-box;overflow:hidden}
+.advd .fr{left:2%;bottom:2%;width:74%;height:70%;border-radius:2px 0 3px 3px;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.advd .tp{left:2%;bottom:72%;width:74%;height:22%;transform-origin:bottom left;transform:skewX(-45deg);filter:brightness(1.22)}
+.advd .sd{left:76%;bottom:2%;width:22%;height:70%;transform-origin:bottom left;transform:skewY(-45deg);filter:brightness(.7)}
+.advd .fr::before,.advd .tp::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:20%;transform:translateX(-50%);background:var(--rb);box-shadow:inset 2px 0 rgba(255,255,255,.45)}
+.advd .fr::after,.advd .sd::before{content:"";position:absolute;left:0;right:0;top:50%;height:20%;transform:translateY(-50%);background:var(--rb);box-shadow:inset 0 2px rgba(255,255,255,.45)}
+.advd .tp::after{content:"";position:absolute;left:0;right:0;top:50%;height:22%;transform:translateY(-50%);background:var(--rb)}
+.advd.p1{--bg:radial-gradient(circle,#fff 0 2px,transparent 2.6px) 0 0/12px 12px,#1f7a43;--rb:#e63946}
+.advd.p2{--bg:repeating-linear-gradient(90deg,#1d4ed8 0 7px,#2f62e8 7px 14px);--rb:#f3f3f3}
+.advd.p3{--bg:radial-gradient(circle at 30% 30%,#ffd23f 0 1.6px,transparent 2.2px) 0 0/14px 14px,radial-gradient(circle at 70% 70%,#fff 0 1.2px,transparent 1.8px) 0 0/14px 14px,#7b2cbf;--rb:#ffd23f}
+.advd.p4{--bg:repeating-linear-gradient(-45deg,#f3efe4 0 6px,#e63946 6px 9px);--rb:#1f7a43}
+.advd.sp{--bg:radial-gradient(circle at 50% 50%,rgba(255,255,255,.5),transparent 65%),repeating-linear-gradient(45deg,#f5c542 0 8px,#e8a91c 8px 16px);--rb:#e63946}
+.advd .bw{position:absolute;top:2%;left:46%;transform:translateX(-50%);font-size:20px;line-height:1;z-index:3;filter:drop-shadow(1px 1px 0 #16161c)}
+.advd .tg{position:absolute;left:39%;top:57%;transform:translate(-50%,-50%);z-index:3;min-width:28px;height:28px;padding:0 3px;border-radius:50%;background:#fffaf0;color:#16161c;border:2px solid #16161c;display:grid;place-items:center;font-size:18px;line-height:1;box-shadow:1px 1px 0 #16161c}
+.advd i{position:absolute;right:-2px;bottom:-4px;z-index:4;font-style:normal;font-size:13px;line-height:1;background:#fffaf0;border:2px solid #16161c;border-radius:50%;width:21px;height:21px;display:grid;place-items:center}
 .advd.op i{color:#2bb673;font-weight:900}
-.advd:disabled{cursor:default}.advd:disabled:not(.op){filter:saturate(.45) brightness(.78)}.advd:disabled:not(.op)::marker{content:none}
-.advd.lk .tg{background:#dfe8f0}
-.advd.op{background:linear-gradient(180deg,#5a3a22,#8a5a3a);box-shadow:none;border-style:solid;filter:none}.advd.op::before,.advd.op::after{display:none}
-.advd.op .tg{background:transparent;border-color:transparent;box-shadow:none;color:#ffd23f;font-size:24px;text-shadow:1.5px 1.5px 0 #16161c}.advd.op .bw{top:-4px;left:auto;right:-5px;transform:rotate(25deg);font-size:15px}
-.advd.td{outline:3px solid #ffd23f;outline-offset:2px}
+.advd:disabled{cursor:default}.advd:disabled:not(.op) .gf{filter:saturate(.45) brightness(.78)}.advd.lk .tg{background:#dfe8f0}
+.advd.op{--bg:linear-gradient(180deg,#8a5a3a,#5a3a22)}.advd.op .fr::before,.advd.op .fr::after,.advd.op .sd::before,.advd.op .tp::before,.advd.op .tp::after{display:none}
+.advd.op .tp{background:#2a1a10;filter:none}
+.advd.op .tg{background:transparent;border-color:transparent;box-shadow:none;color:#ffd23f;font-size:22px;text-shadow:1.5px 1.5px 0 #16161c}.advd.op .bw{top:-6px;left:60%;transform:rotate(20deg);font-size:16px}
+.advd.td .fr{outline:3px solid #ffd23f;outline-offset:2px}.advd.td .gf{filter:drop-shadow(0 0 6px #ffd23f)}
 .advm{text-align:center}.advbig{font-size:64px;line-height:1}
 @media(prefers-reduced-motion:no-preference){.advd:not(:disabled){animation:wobble 2.6s ease-in-out infinite}.advd:not(:disabled):nth-child(2n){animation-delay:-1.3s}.advbig{animation:popIn .6s cubic-bezier(.2,1.4,.4,1)}}
 #splash .snowf{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/40px 40px,radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.5px) 13px 20px/26px 26px}
@@ -3346,7 +3352,7 @@ function advReward(d){const base=Math.ceil(300*1.18**Math.min(60,Math.max(0,S.be
 function renderAdvent(){const c=$('advCard');if(!isXmas()){c.hidden=true;return}c.hidden=false;const o=(S.adv||{}),yr=new Date().getMonth()===0?new Date().getFullYear()-1:new Date().getFullYear(),got=o[yr]||[];
  const order=[13,4,21,9,1,17,24,7,15,2,19,11,6,22,3,14,10,20,5,23,12,8,18,16];const td=new Date().getMonth()===11?new Date().getDate():0;
  c.innerHTML=`<h2>🎄 Calendrier de l’Avent</h2><p class="muted" style="margin:2px 0 10px">Une case par jour jusqu’au 24 décembre. Les 6, 12, 18 et 24 : une pièce de la <b>Panoplie du Grand Hiver</b> ❄️. Les cases oubliées s’ouvrent encore jusqu’au 6 janvier.</p>
- <div class="adv">${order.map(d=>{const op=got.includes(d),ok=advOpenable(d),sp=ADV_SET[d];return`<button class="advd p${(d*7)%5}${op?' op':''}${sp?' sp':''}${!op&&!ok?' lk':''}${!op&&ok&&d===td?' td':''}" data-adv="${d}" ${op||!ok?'disabled':''} aria-label="Case ${d}${op?' (ouverte)':ok?' (à ouvrir)':' (fermée)'}"><span class="bw" aria-hidden="true">${op?'🎉':'🎀'}</span><b class="tg">${d}</b>${op?'<i>✔</i>':sp?'<i>❄️</i>':ok?'':'<i>🔒</i>'}</button>`}).join('')}</div>`}
+ <div class="adv">${order.map(d=>{const op=got.includes(d),ok=advOpenable(d),sp=ADV_SET[d];return`<button class="advd p${(d*7)%5}${op?' op':''}${sp?' sp':''}${!op&&!ok?' lk':''}${!op&&ok&&d===td?' td':''}" data-adv="${d}" ${op||!ok?'disabled':''} aria-label="Case ${d}${op?' (ouverte)':ok?' (à ouvrir)':' (fermée)'}"><span class="gf" aria-hidden="true"><span class="tp"></span><span class="sd"></span><span class="fr"></span></span><span class="bw" aria-hidden="true">${op?'🎉':'🎀'}</span><b class="tg">${d}</b>${op?'<i>✔</i>':sp?'<i>❄️</i>':ok?'':'<i>🔒</i>'}</button>`}).join('')}</div>`}
 
 /* ---------- histoires personnelles des héros ---------- */
 const HST={
