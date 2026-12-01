@@ -400,6 +400,7 @@ nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
 .advd.op .tp{background:#2a1a10;filter:none}
 .advd.op .tg{background:transparent;border-color:transparent;box-shadow:none;color:#ffd23f;font-size:22px;text-shadow:1.5px 1.5px 0 #16161c}.advd.op .bw{top:-6px;left:60%;transform:rotate(20deg);font-size:16px}
 .advd.td .fr{outline:3px solid #ffd23f;outline-offset:2px}.advd.td .gf{filter:drop-shadow(0 0 6px #ffd23f)}
+.galw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.galsvg{width:150px;height:150px;flex:none;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.25))}.galtx{flex:1;min-width:150px;display:flex;flex-direction:column;position:relative}.galn{font:400 38px Bangers,Impact,sans-serif;color:#c1121f;line-height:1}.galok{margin:6px 0 0;font-weight:800;color:#8a5a00}.galcr{width:70px;position:absolute;right:0;top:-6px}.galcr svg{width:100%;height:auto}
 .advm{text-align:center}.advbig{font-size:64px;line-height:1}
 @media(prefers-reduced-motion:no-preference){.advd:not(:disabled){animation:wobble 2.6s ease-in-out infinite}.advd:not(:disabled):nth-child(2n){animation-delay:-1.3s}.advbig{animation:popIn .6s cubic-bezier(.2,1.4,.4,1)}}
 #splash .snowf{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/40px 40px,radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.5px) 13px 20px/26px 26px}
@@ -648,6 +649,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
 
  <section id="v-defis" hidden>
   <div class="card" id="advCard" hidden></div>
+  <div class="card" id="galCard" hidden></div>
   <div class="card" id="wkCard"></div>
   <div class="card" id="tourCard"></div>
   <div class="card" id="storyCard"></div>
@@ -3094,6 +3096,7 @@ function figure(color,mini,lk){lk=lk||{};if(lk.suit)color=lk.suit;const K='#1616
   crown:`<path d="M38 15 L38 3 L44 9 L50 1 L56 9 L62 3 L62 15Z" fill="#ffcf4a" ${o}/>`,
   tiara:`<path d="M37 18 Q50 10 63 18" stroke="#ffcf4a" stroke-width="3" fill="none"/><path d="M50 8 L54 13 L50 17 L46 13Z" fill="${c2}" ${o}/>`,
   icecrown:`<path d="M38 17 L40 5 L44 13 L50 0 L56 13 L60 5 L62 17Z" fill="#dff4ff" ${o}/>`,
+  kings:`<path d="M36 17 L37 2 L42 9 L46 -1 L50 8 L54 -1 L58 9 L63 2 L64 17Z" fill="#ffd23f" ${o}/><circle cx="50" cy="12.5" r="2.3" fill="#e63946"/><circle cx="42" cy="13" r="1.6" fill="#2a6fdb"/><circle cx="58" cy="13" r="1.6" fill="#2bb673"/>`,
   halo:`<ellipse cx="50" cy="3" rx="13" ry="3.5" fill="none" stroke="#ffcf4a" stroke-width="3"/>`,
   phones:`<path d="M35 24 Q35 6 50 6 Q65 6 65 24" stroke="${K}" stroke-width="3" fill="none"/><rect x="31" y="20" width="7" height="12" rx="3" fill="${c2}" ${o}/><rect x="62" y="20" width="7" height="12" rx="3" fill="${c2}" ${o}/>`,
   fins:`<path d="M36 24 L26 14 L30 30Z M64 24 L74 14 L70 30Z" fill="${c2}" ${o}/>`,
@@ -3326,7 +3329,7 @@ function iconSVG(){return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5
 const ED_OPT={g:[['m','Homme'],['f','Femme']],b:[[.88,'Fin'],[1,'Normal'],[1.15,'Costaud'],[1.32,'Colosse']],
  hair:[['short','Courts'],['spiky','En pics'],['long','Longs'],['pony','Queue'],['bun','Chignon'],['mohawk','Iroquoise'],['afro','Afro'],['bald','Chauve'],['flame','Flammes'],['crystal','Cristaux'],['leaf','Feuilles']],
  hc:['#141414','#2b1d14','#6b3e1f','#e0b04a','#ffe14d','#d9d9d9','#f3efe4','#9c2a1a','#ff6fb5','#7b2cbf','#1f5fa8','#2f7a2a'],
- helm:[[null,'Aucune'],['helmet','Casque'],['hardhat','Casque chantier'],['goggles','Lunettes'],['antenna','Antennes'],['horns','Cornes'],['crown','Couronne'],['tiara','Diadème'],['icecrown','Couronne de glace'],['halo','Auréole'],['phones','Casque audio'],['fins','Nageoires'],['hood','Capuche'],['moon','Lune'],['leaves','Feuillage'],['antlers','Bois'],['diver','Scaphandre'],['dome','Cerveau'],['visor','Visière']],
+ helm:[[null,'Aucune'],['helmet','Casque'],['hardhat','Casque chantier'],['goggles','Lunettes'],['antenna','Antennes'],['horns','Cornes'],['crown','Couronne'],['tiara','Diadème'],['icecrown','Couronne de glace'],['halo','Auréole'],['phones','Casque audio'],['fins','Nageoires'],['hood','Capuche'],['moon','Lune'],['leaves','Feuillage'],['antlers','Bois'],['diver','Scaphandre'],['dome','Cerveau'],['visor','Visière'],['kings','Couronne des Rois 👑']],
  mask:[['eye','Loup'],['full','Intégral'],['none','Sans masque'],['visor','Visière']],cape:[[1,'Avec cape'],[0,'Sans cape']],
  c2:['#16161c','#f3efe4','#ffcf4a','#c9ccd3','#e63946','#ff6b2c','#2bb673','#2a6fdb','#7ee8ff','#ff3fd8','#7b2cbf','#8b5a2b'],
  sk:[0,1,2,3,4],tone:[[0,'Normale'],[1,'Sombre'],[2,'Claire']],beard:[[0,'Non'],[1,'Oui']],skirt:[[0,'Non'],[1,'Oui']]};
@@ -3335,12 +3338,26 @@ const SKINC=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
 let lkDraft=null;
 function lookEditor(){if(!lkDraft){const cur=look({name:S.name,power:S.power});lkDraft={};for(const k in ED_OPT)lkDraft[k]=cur[k]!=null?cur[k]:(k==='cape'?1:k==='tone'||k==='beard'||k==='skirt'?0:null);if(lkDraft.cape==null)lkDraft.cape=1}
  const d=lkDraft,pc=POW[S.power].c,pv=Object.assign({pw:S.power},d);if(d.tone===1)pv.suit=mixC(pc,'#16161c',.45);if(d.tone===2)pv.suit=mixC(pc,'#ffffff',.35);
- const row=k=>{const o=ED_OPT[k];return`<div class="edr"><b>${ED_LBL[k]}</b><div class="edc">${o.map(v=>{const val=Array.isArray(v)?v[0]:v,lab=Array.isArray(v)?v[1]:'',on=String(d[k])===String(val),col=k==='sk'?SKINC[v]:typeof v==='string'&&v[0]==='#'?v:null;
+ const row=k=>{const o=ED_OPT[k].filter(v=>!(k==='helm'&&Array.isArray(v)&&v[0]==='kings'&&!S.galCrown));return`<div class="edr"><b>${ED_LBL[k]}</b><div class="edc">${o.map(v=>{const val=Array.isArray(v)?v[0]:v,lab=Array.isArray(v)?v[1]:'',on=String(d[k])===String(val),col=k==='sk'?SKINC[v]:typeof v==='string'&&v[0]==='#'?v:null;
   return col?`<button class="eds${on?' on':''}" data-lk="${k}:${val}" style="--sw:${col}" aria-label="${ED_LBL[k]} ${col}" aria-pressed="${on}"></button>`:`<button class="edb${on?' on':''}" data-lk="${k}:${val}" aria-pressed="${on}">${lab}</button>`}).join('')}</div></div>`};
  modal(`<h2>🎨 Ton héros</h2><div class="edw"><div class="edp" data-pw="${S.power}" style="--pc:${pc}"><div class="hart">${figure(pc,0,pv)}</div><p>${esc(S.name)}</p></div>
   <div class="edl">${Object.keys(ED_OPT).filter(k=>k!=='skirt'||d.g==='f').filter(k=>k!=='beard'||d.g!=='f').map(row).join('')}</div></div>
   <p class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-lksave>✔ Enregistrer</button><button class="btn alt" data-lkrand>🎲 Au hasard</button><button class="btn ghost" data-lkreset>Look d’origine</button><button class="btn ghost" data-lkclose>Annuler</button></p>`)}
 
+/* ---------- événement de janvier : la Galette des Vilains ---------- */
+function galSt(){const y=new Date().getFullYear();if(!S.gal||S.gal.y!==y)S.gal={y,n:0,d:'',dn:0};return S.gal}
+function galFeve(){const g=galSt();if(g.n>=10)return;const k=dayKey();if(g.d!==k){g.d=k;g.dn=0}if(g.dn>=3||Math.random()>.35)return;g.dn++;g.n++;
+ const cr=Math.ceil(400*1.18**Math.min(60,Math.max(0,S.best-1)));S.cr+=cr;setTimeout(()=>pop('🫘 Fève trouvée ! '+g.n+'/10',true),300);
+ if(g.n>=10){S.galCrown=1;S.shards=(S.shards||0)+10;setTimeout(()=>{boom('COURONNE DES ROIS !','#e8a91c','50%',1);toast('👑 Tu as réuni les 10 fèves ! <b>Couronne des Rois</b> débloquée dans « Personnaliser ton héros » + ✦ 10')},900)}
+ else toast(`🫘 Fève n° ${g.n} trouvée sur un vilain couronné ! <b>${V(cr)}</b>`)}
+function renderGal(){const c=$('galCard');if(!c)return;if(!isGal()){c.hidden=true;return}c.hidden=false;const g=galSt(),n=g.n;
+ const sl=[...Array(10)].map((_,i)=>{const a0=i/10*Math.PI*2-Math.PI/2,a1=(i+1)/10*Math.PI*2-Math.PI/2,x0=60+Math.cos(a0)*52,y0=60+Math.sin(a0)*52,x1=60+Math.cos(a1)*52,y1=60+Math.sin(a1)*52,am=(a0+a1)/2,fx=60+Math.cos(am)*33,fy=60+Math.sin(am)*33,got=i<n;
+  return`<path d="M60 60 L${x0.toFixed(1)} ${y0.toFixed(1)} A52 52 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${got?'#f0b44a':'#e8c27a'}" stroke="#8a5a2a" stroke-width="1.4"/>`+(got?`<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)})"><ellipse rx="6.5" ry="5" fill="#fffaf0" stroke="#16161c" stroke-width="1.3"/><path d="M-3 -1 q3 -3 6 0" stroke="#2a6fdb" stroke-width="1.3" fill="none"/></g>`:'')}).join('');
+ const leaf=[...Array(10)].map((_,i)=>{const a=i/10*Math.PI*2;return`<path d="M60 60 Q${(60+Math.cos(a+.3)*30).toFixed(1)} ${(60+Math.sin(a+.3)*30).toFixed(1)} ${(60+Math.cos(a)*50).toFixed(1)} ${(60+Math.sin(a)*50).toFixed(1)}" stroke="#a8702a" stroke-width="1" fill="none" opacity=".6"/>`}).join('');
+ const g2=galSt();c.innerHTML=`<h2>👑 La Galette des Vilains</h2><p class="muted" style="margin:2px 0 10px">Jusqu’au 31 janvier, des <b>vilains couronnés</b> ont volé les galettes de la ville. Bats-les en combat : ils cachent parfois une <b>fève</b> (3 au maximum par jour). Chaque fève rapporte des Héroïx. Réunis les <b>10 fèves</b> pour gagner la <b>Couronne des Rois</b> 👑 pour ton héros, et ✦ 10.</p>
+ <div class="galw"><svg viewBox="0 0 120 120" class="galsvg" aria-label="Galette : ${n} fèves sur 10"><circle cx="60" cy="62" r="56" fill="#8a5a2a"/><circle cx="60" cy="60" r="56" fill="#d99a3a" stroke="#16161c" stroke-width="2.5"/>${sl}${leaf}<circle cx="60" cy="60" r="52" fill="none" stroke="#16161c" stroke-width="1.5"/></svg>
+  <div class="galtx"><b class="galn">${n} / 10</b><span>fèves trouvées</span>${n>=10?'<p class="galok">👑 Couronne des Rois débloquée ! Va dans <b>Mon héros › Personnaliser</b> pour la porter.</p>':`<p class="muted" style="margin:6px 0 0">Aujourd’hui : ${g2.d===dayKey()?g2.dn:0} / 3 fèves</p>`}
+  <div class="galcr">${figure(POW[S.power].c,1,Object.assign({},look({name:S.name,power:S.power}),{helm:'kings',k:'galprev'}))}</div></div></div>`}
 /* ---------- calendrier de l'Avent (décembre) ---------- */
 const ADV_SET={6:'gants',12:'masque',18:'bottes',24:'cape'};
 function advOpenable(d){const t=new Date(),m=t.getMonth();try{if(localStorage.getItem('noel-test'))return true}catch(e){}return(m===11&&t.getDate()>=d)||(m===0&&t.getDate()<=6)}
@@ -3846,7 +3863,7 @@ function misScene(a,team,done){const k=a.id%MSKY.length,[c1,c2,c3]=MSKY[k],night
  const fx=done?`<b class="mwin">MISSION ACCOMPLIE !</b>`:[0,1,2].map(i=>`<b class="mfx" style="--i:${i};left:${38+i*9}%;top:${18+(i%2)*26}%">${FX[(a.id+i)%FX.length]}</b>`).join('')+[0,1,2,3,4].map(i=>`<i class="mspark" style="--i:${i};left:${42+i*5}%;top:${40+(i%3)*12}%"></i>`).join('');
  const dn=mDist(a),D=dn&&mDecor(dn,false,a.id);if(D)return`<div class="mscene ${done?'won':''}" style="background:${D.sky}"><svg class="mdec" viewBox="0 0 400 98" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${D.svg}</svg><div class="mgnd" style="background:${D.g}"></div><span class="mloc">📍 ${esc(dn)}</span>${hs}${vs}${fx}</div>`;
  return`<div class="mscene ${done?'won':''}" style="background:${sky}">${night?'<i class="mmoon"></i>':'<i class="msun"></i>'}<svg class="msky" viewBox="0 0 400 120" preserveAspectRatio="none">${sl}</svg><div class="mgnd"></div>${hs}${vs}${fx}</div>`}
-window.__ms=(n,i)=>misScene({id:i,name:n},S.heroes.slice(0,3),false);window.__MIS=MIS;
+window.__st=()=>S;window.__ms=(n,i)=>misScene({id:i,name:n},S.heroes.slice(0,3),false);window.__MIS=MIS;
 /* ---------- appels d'urgence 📞 ---------- */
 const CALLERS=[['Madame Lucette, 72 ans','Au secours, il se passe quelque chose de grave dehors !'],['Le commissaire Brunot','La police est débordée, on a besoin de vos héros.'],['Un livreur de pizza','J’ai tout vu depuis mon scooter, faites vite !'],['La maire de la ville','Capéo, la ville compte sur vous.'],['Un enfant au téléphone','Il y a des méchants, venez vite s’il vous plaît !'],['Le gardien de nuit','Ils sont plusieurs, et ils ont l’air dangereux.'],['Une journaliste','Je suis sur place, c’est le chaos total !'],['Le chef des pompiers','On ne peut pas approcher sans vous.']];
 const RW=[{k:'item',i:'🎒',n:'un objet'},{k:'xp',i:'📘',n:'XP ×3 pour l’équipe'},{k:'ticket',i:'🎟️',n:'un ticket de coffre'},{k:'gems',i:'💎',n:'des Cristaux'}];
@@ -4251,17 +4268,19 @@ const VT={troll:{skin:'#7d8f6a',sc:1.22,w:'club'},gob:{skin:'#6fae3a',sc:.8,w:'d
 const CRE=[['Troll des égouts','troll'],['Gobelin voleur','gob'],['Orque mercenaire','orc'],['Squelette guerrier','skel'],['Loup-garou','wolf'],['Golem de pierre','golem'],['Gobelin artificier','gob'],['Troll des ponts','troll'],['Orque berserker','orc'],['Squelette archer','skel'],
  ['Robot pillard','robot'],['Drone de combat','robot'],['Ninja des toits','ninja'],['Ombre du clan Kage','ninja'],['Pirate du port','pirate'],['Corsaire des docks','pirate'],['Clown farceur','clown'],['Mime menaçant','clown'],['Envahisseur vert','alien'],['Espion martien','alien'],['Zombie du vieux quartier','zombie'],['Goule des égouts','zombie'],['Savant fou','mad'],['Chimiste toxique','mad'],['Brute masquée','orc']];
 const XCRE=[['Lutin farceur','gob'],['Troll des neiges','troll'],['Orque en pull de Noël','orc'],['Squelette de glace','skel'],['Renne enragé','wolf'],['Bonhomme de neige maléfique','snow']];
+const isGal=()=>{try{if(localStorage.getItem('gal-test'))return true}catch(e){}const d=new Date();return d.getMonth()===0&&d.getDate()>=7};
+const GCRE=[['Roi des Gobelins','gob'],['Roi Troll','troll'],['Orque couronné','orc'],['Squelette royal','skel'],['Loup-roi','wolf']];
 const isXmas=()=>{try{if(localStorage.getItem('noel-test'))return true}catch(e){}const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)};
 const BOSSL=[['Comte Draculo','dracula'],['La Créature de Frankenstone','frank'],['Méduzza','meduse'],['Le Minautore','mino'],['Mister Hydros','hyde'],['Professeur Moriarkus','moriarty']];
 const S2L=[['Baronne Brume','meduse'],['Capitaine Rouille','frank'],['Le Jongleur Fou','moriarty'],['Mécanomage','hyde'],['Entropie Oméga','entropie']];
-const typeOf=n=>{if(n==='Docteur Entropie')return'entropie';{const y=S2L.find(a=>a[0]===n);if(y)return y[1]}const x=[...CRE,...BOSSL,...XCRE].find(a=>a[0]===n);return x?x[1]:'golem'};
+const typeOf=n=>{if(n==='Docteur Entropie')return'entropie';{const y=S2L.find(a=>a[0]===n);if(y)return y[1]}const x=[...CRE,...BOSSL,...XCRE,...GCRE].find(a=>a[0]===n);return x?x[1]:'golem'};
 const BAD=CRE.map(a=>a[0]);
 const BOSS=BOSSL.map(a=>a[0]);
 const BADC=['#4a4e69','#6a994e','#5c5470','#9a031e','#3d405b','#7f5539'];
 const bossWave=w=>w%10===0||(w>=25&&w%5===0);
 function spawn(){const w=S.wave,boss=bossWave(w),n=boss?3:Math.min(4,1+Math.floor((w-1)/3)),sc=n>1?0.65:1,out=[];
  for(let i=0;i<n;i++){const big=boss&&i===0,k=Math.floor(Math.random()*BAD.length),el=ORDER[Math.floor(Math.random()*ORDER.length)],hp=Math.round(10*1.2**(w-1)*(big?6:sc));
-  const ch=big&&nextCh(),chq=ch&&w>=ch.w?ch:null,_wg=wkOn('geants')?2:1,nm0=big?(chq?chq.boss:BOSS[(w<25?w/10-1:w/5-3)%BOSS.length]):BAD[k],xm=!big&&isXmas()&&Math.random()<.4,nm=xm?XCRE[Math.floor(Math.random()*XCRE.length)][0]:nm0,hp2=_wg*(chq&&chq.w===70?hp*2:chq&&chq.w===120?hp*3:chq&&chq.w>70?hp*1.4:hp);out.push({name:nm,t:typeOf(nm),xm:xm?1:0,boss:big,ch:chq?chq.w:0,el,hp:hp2,max:hp2,cd:-0.4*i,
+  const ch=big&&nextCh(),chq=ch&&w>=ch.w?ch:null,_wg=wkOn('geants')?2:1,nm0=big?(chq?chq.boss:BOSS[(w<25?w/10-1:w/5-3)%BOSS.length]):BAD[k],xm=!big&&isXmas()&&Math.random()<.4,gr=!big&&!xm&&isGal()&&Math.random()<.3,nm=xm?XCRE[Math.floor(Math.random()*XCRE.length)][0]:gr?GCRE[Math.floor(Math.random()*GCRE.length)][0]:nm0,hp2=_wg*(chq&&chq.w===70?hp*2:chq&&chq.w===120?hp*3:chq&&chq.w>70?hp*1.4:hp);out.push({name:nm,t:typeOf(nm),xm:xm?1:0,gr:gr?1:0,boss:big,ch:chq?chq.w:0,el,hp:hp2,max:hp2,cd:-0.4*i,
    atk:2*1.16**(w-1)*(big?2:sc)*(has('glace')?0.7:1),c:big?(typeOf(nm)==='entropie'?'#5a2a8a':['dracula','moriarty','hyde'].includes(typeOf(nm))?'#1c1a24':POW[el].c):POW[el].c,
    cr:(wkOn('geants')?2:1)*(wkOn('sansult')?1.75:1)*4*1.18**(w-1)*(big?8:sc)*(has('feu')?1.4:1)*(has('elec')?1.5:1),xp:2*1.15**(w-1)*(big?10:sc)})}
  if(!boss&&S.nem&&w>=S.nem.at&&out.length){const f0=out[0],lv=S.nem.lv||1;out[0]=Object.assign({},f0,{name:S.nem.name,t:S.nem.t||f0.t,nem:1,xm:0,el:S.nem.el||f0.el,c:'#5a1a1a',hp:Math.round(f0.max*4*lv),max:Math.round(f0.max*4*lv),atk:f0.atk*1.5,cr:f0.cr*3});setTimeout(()=>{boom('NÉMÉSIS !','#e63946','50%',1);sfx('boss')},600)}
@@ -4548,7 +4567,7 @@ function startWb(){wbEnsure();wbTickets();if(!(S.wbt>0)||S.wb.hp<=0||S.koUntil||
  view='combat';renderTabs();scrollTo(0,0);boom('BOSS DE LA SEMAINE !','#e63946','50%',1);S.log=`🐙 Assaut contre ${esc(S.wb.name)} : 30 secondes !`;save()}
 function endWb(){const dealt=S.wbStart-S.wb.hp;S.wbUntil=0;S.foes=null;foeShown=false;R.setFoes&&R.setFoes([]);S.log=`Fin de l’assaut : ${fmt(dealt)} dégâts infligés au boss de la semaine.`;toast(S.log);renderDefis();save()}
 function renderDefis(){if(!S.power)return;try{renderDefis0()}finally{lockCards([['wbCard','wb'],['tourCard','tournoi'],['wkCard','hebdo']])}}
-function renderDefis0(){newDay();wbEnsure();wbTickets();renderAdvent();renderWeek();renderTourCard();renderStory();
+function renderDefis0(){newDay();wbEnsure();wbTickets();renderAdvent();renderGal();renderWeek();renderTourCard();renderStory();
  const c=S.chest||{day:1,cr:0,sh:0,got:1},day=((S.streak||1)-1)%7+1;if(c.got==null)c.got=1;
  $('chestCard').innerHTML=`<h2>Coffre du jour</h2><p class="muted" style="margin:2px 0 10px">Un nouveau coffre chaque jour à minuit. Série actuelle : <b>${S.streak||1} jour${(S.streak||1)>1?'s':''}</b>.</p>
   <div class="chmain">${c.got?`<div class="chbox done">📦</div><div><b>Coffre ouvert ✔</b><br><span class="muted">Prochain coffre dans <b data-end="${nextMidnight()}"></b></span></div>`:`<button class="chbox ready" data-chest aria-label="Ouvrir le coffre du jour">🎁</button><div><b>Touche le coffre pour l’ouvrir !</b><br><span class="muted">+${V(c.cr)}${c.gm?' · 💎 '+c.gm:''}${c.sh?' · ✦ 1':''}</span></div>`}</div>
@@ -4887,7 +4906,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.savemodal!=null)saveModal();
  else if(t.dataset.lkedit!=null){lkDraft=null;lookEditor()}
  else if(t.dataset.lk){const [k,v]=t.dataset.lk.split(':'),num=['b','cape','sk','tone','beard','skirt'];lkDraft[k]=v==='null'?null:num.includes(k)?+v:v;if(k==='g'){if(v==='f')lkDraft.beard=0;else lkDraft.skirt=0}lookEditor()}
- else if(t.dataset.lkrand!=null){for(const k in ED_OPT){const o=ED_OPT[k],v=o[Math.floor(Math.random()*o.length)];lkDraft[k]=Array.isArray(v)?v[0]:v}if(lkDraft.g==='f')lkDraft.beard=0;else lkDraft.skirt=0;lookEditor()}
+ else if(t.dataset.lkrand!=null){for(const k in ED_OPT){const o=ED_OPT[k],v=o[Math.floor(Math.random()*o.length)];lkDraft[k]=Array.isArray(v)?v[0]:v}if(lkDraft.helm==='kings'&&!S.galCrown)lkDraft.helm='crown';if(lkDraft.g==='f')lkDraft.beard=0;else lkDraft.skirt=0;lookEditor()}
  else if(t.dataset.lkreset!=null){delete S.myLook;lkDraft=null;lookEditor()}
  else if(t.dataset.lkclose!=null){lkDraft=null;$('m').hidden=true}
  else if(t.dataset.lksave!=null){S.myLook=Object.assign({},lkDraft);lkDraft=null;$('m').hidden=true;save();renderSolo();toast('🎨 Nouveau look enregistré !')}
@@ -5375,6 +5394,8 @@ const R={};
     for(const sx of[-1,1]){const g=mk(new T.CylinderGeometry(.06,.06,.05,16),toon(0x9fe8ff,{emissive:0x3aa0c0,emissiveIntensity:.5}),head,sx*.075,.13,.19);g.rotation.x=Math.PI/2+.4}}
    if(hl==='horns')for(const sx of[-1,1]){const hn=mk(new T.ConeGeometry(.045,.26,10),toon(new T.Color(L.c2||'#2b2b33').getHex()),head,sx*.13,.22,.02);hn.rotation.z=-sx*.55;const t2=mk(new T.ConeGeometry(.025,.12,8),hn.material,head,sx*.24,.36,.02);t2.rotation.z=sx*.2}
    if(hl==='antenna')for(const sx of[-1,1]){const a=mk(new T.CylinderGeometry(.012,.012,.22,6),toon(0x16161c),head,sx*.1,.3,0,0);a.rotation.z=-sx*.35;mk(new T.SphereGeometry(.04,10,8),glw(0xffe14d,1.4),head,sx*.14,.41,0)}
+   if(hl==='kings'){const m=gold2;mk(new T.CylinderGeometry(.18,.185,.09,20,1,true),m,head,0,.2,-.01);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,c=mk(new T.ConeGeometry(.045,.15,4),m,head,Math.sin(a)*.18,.31,Math.cos(a)*.18-.01,0);c.rotation.y=a}
+    [[0,0xe63946],[.6,0x2a6fdb],[-.6,0x2bb673]].forEach(([a,c])=>mk(new T.SphereGeometry(.028,10,8),toon(c,{emissive:c,emissiveIntensity:.35}),head,Math.sin(a)*.19,.2,Math.cos(a)*.19-.01))}
    if(hl==='crown'||hl==='icecrown'){const m=hl==='crown'?gold2:toon(0xdff4ff,{emissive:0x5ab8ff,emissiveIntensity:.5,flatShading:true});const r=mk(new T.CylinderGeometry(.17,.18,.05,20,1,true),m,head,0,.18,-.01);
     for(let i=0;i<7;i++){const a=i/7*Math.PI*2,c=mk(hl==='crown'?new T.ConeGeometry(.03,.1,6):new T.OctahedronGeometry(.045),m,head,Math.sin(a)*.17,.25,Math.cos(a)*.17-.01,0);if(hl==='icecrown')c.scale.set(.6,1.8,.6)}}
    if(hl==='tiara'){const t=mk(new T.TorusGeometry(.205,.016,6,20,Math.PI),gold2,head,0,.1,.01,0);t.rotation.set(-.35,0,0);mk(new T.OctahedronGeometry(.045),glw(new T.Color(L.c2||'#ff9de2').getHex(),.8),head,0,.17,.18)}
@@ -5470,7 +5491,7 @@ const R={};
    o.position.copy(a);sc.add(o);P.push({o,pw,col,a,b,t:0,d:.45,pt:1,f})},k*90+Math.random()*60)})};
  R.hurtAlly=i=>{const a=allies[i];if(a){a.hurt=1;burst(new T.Vector3(a.G.position.x,1.2,a.G.position.z),new T.Color(0x9d4edd),8,2)}};
  R.setFoes=list=>{foes.forEach(f=>{if(f&&f.die==null){dropBar(f);f.die=0;dying.push(f)}});
-  foes=list.map((v,i)=>{if(v.hp<=0)return null;const f=char(v.c,true,v.boss,v.huge?'golem':v.t);if(v.xm&&v.t!=='snow'&&f.parts.head){const hd=f.parts.head,rd=toon(0xd62828),wh=toon(0xffffff);const cn=mk(new T.ConeGeometry(.22,.42,14),rd,hd,0,.33,-.02);cn.rotation.z=-.35;mk(new T.TorusGeometry(.2,.06,8,20),wh,hd,0,.17,-.02).rotation.x=Math.PI/2;mk(new T.SphereGeometry(.07,10,8),wh,hd,.17,.5,-.02)}if(v.huge){f.G.scale.setScalar(1.7);f.bx+=.6;f.G.position.x+=.6}if(v.nem){f.G.scale.multiplyScalar(1.3);const gw=glow(0xff2020,3,.45);gw.position.y=1.3;f.G.add(gw)}place(f,FS[i][0],FS[i][1],-1);f.drop=5+i*1.5;f.bar=mkBar(0xe63946,v.boss||v.huge?1.5:1);return f})};
+  foes=list.map((v,i)=>{if(v.hp<=0)return null;const f=char(v.c,true,v.boss,v.huge?'golem':v.t);if(v.xm&&v.t!=='snow'&&f.parts.head){const hd=f.parts.head,rd=toon(0xd62828),wh=toon(0xffffff);const cn=mk(new T.ConeGeometry(.22,.42,14),rd,hd,0,.33,-.02);cn.rotation.z=-.35;mk(new T.TorusGeometry(.2,.06,8,20),wh,hd,0,.17,-.02).rotation.x=Math.PI/2;mk(new T.SphereGeometry(.07,10,8),wh,hd,.17,.5,-.02)}if(v.gr&&f.parts.head){const hd=f.parts.head,gm=toon(0xffd23f,{emissive:0xb8860b,emissiveIntensity:.3});hd.updateWorldMatrix(true,true);const bb=new T.Box3().setFromObject(hd),ws=hd.getWorldScale(new T.Vector3()),hp=hd.getWorldPosition(new T.Vector3()),top=(bb.max.y-hp.y)/ws.y,rr=Math.max(.12,(bb.max.x-bb.min.x)/2/ws.x*.78),cg=new T.Group();cg.position.set(0,top-.03,0);hd.add(cg);mk(new T.CylinderGeometry(rr,rr*1.04,.12,18,1,true),gm,cg,0,0,0);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;mk(new T.ConeGeometry(.06,.2,4),gm,cg,Math.sin(a)*rr,.15,Math.cos(a)*rr)}mk(new T.SphereGeometry(.045,8,6),toon(0xe63946),cg,0,0,rr+.01)}if(v.huge){f.G.scale.setScalar(1.7);f.bx+=.6;f.G.position.x+=.6}if(v.nem){f.G.scale.multiplyScalar(1.3);const gw=glow(0xff2020,3,.45);gw.position.y=1.3;f.G.add(gw)}place(f,FS[i][0],FS[i][1],-1);f.drop=5+i*1.5;f.bar=mkBar(0xe63946,v.boss||v.huge?1.5:1);return f})};
  const dropBar=f=>{if(f&&f.bar){sc.remove(f.bar.g);f.bar=null}};
  R.killFoe=i=>{const f=foes[i];if(f){dropBar(f);f.die=0;dying.push(f);foes[i]=null}};
  R.getFoe=i=>foes[i];R.killMesh=f=>{if(!f||f.die!=null)return;dropBar(f);const i=foes.indexOf(f);if(i>=0)foes[i]=null;f.die=0;dying.push(f)};
@@ -5640,7 +5661,7 @@ function fight(dt){
   resting().forEach((h,i)=>setTimeout(()=>R.attack&&R.attack('ally'+i,h.power,vi),100*(i+1)));
   {const dl=duosOn();if(dl.length){S.duoC=(S.duoC||0)+1;if(S.duoC>=6){S.duoC=0;const du=dl[Math.floor(Math.random()*dl.length)];let tot=0;for(const f of alive()){const x=hitOn(f,2.5);f.hp-=x;tot+=x}
    S.st=S.st||{};S.st.duos=(S.st.duos||0)+1;bump('duos');setTimeout(()=>{boom(du[2].toUpperCase()+' !',du[3],'42%',1);pop('-'+fmt(tot)+' 🤝',true);sfx('boom');R.duo&&R.duo(du[0],du[1],du[3])},450);S.log=`🤝 Attaque en duo : ${du[2]} !`}}}
-  S.foes.forEach((f,i)=>{if(f.hp>0||f.dead)return;f.dead=1;{const e=Math.round(foeEn(f)*(1+(X.en||0)/100));S.en=Math.min(100,(S.en||0)+e);if(X.expl)alive().forEach(o=>{if(o!==f)o.hp-=f.max*X.expl/100});setTimeout(()=>pop('+'+e+' % ⚡',false),500)}bump('kills');sfx('coin');if(f.boss)bump('bosses');S.album=S.album||{};S.album[f.name]=(S.album[f.name]||0)+1;const gx=f.xp*(has('lumiere')?1.5:1)*(1+((petOf()||{b:{}}).b.xp||0)/100)*(f.nem?5:1)*(wkOn('rapide')?2:1)*(1+(X.xp||0)/100);
+  S.foes.forEach((f,i)=>{if(f.hp>0||f.dead)return;f.dead=1;{const e=Math.round(foeEn(f)*(1+(X.en||0)/100));S.en=Math.min(100,(S.en||0)+e);if(X.expl)alive().forEach(o=>{if(o!==f)o.hp-=f.max*X.expl/100});setTimeout(()=>pop('+'+e+' % ⚡',false),500)}bump('kills');sfx('coin');if(f.gr)galFeve();if(f.boss)bump('bosses');S.album=S.album||{};S.album[f.name]=(S.album[f.name]||0)+1;const gx=f.xp*(has('lumiere')?1.5:1)*(1+((petOf()||{b:{}}).b.xp||0)/100)*(f.nem?5:1)*(wkOn('rapide')?2:1)*(1+(X.xp||0)/100);
    const gc=f.cr*crMul()*(1+(X.cr||0)/100)*(f.boss&&X.nova?3:1);S.cr+=gc;bump('cr',gc);if(f.nem)bump('nem');S.log=`${f.boss?'BOSS ':''}${esc(f.name)} vaincu ! +${V(gc)} ${XP(gx)}`;if(f.nem){S.cr+=gc*9;dropItem(2);S.nemWins=(S.nemWins||0)+1;S.nem=null;setTimeout(()=>boom('NÉMÉSIS VAINCUE !','#e63946','40%',1),400);S.log=`😤 ${esc(f.name)} est enfin vaincu(e) ! Grosse récompense.`}
    else if(Math.random()<(f.boss?0.4:0.03)*dropMul())dropItem(f.boss?1:0);gainXp(gx);resting().forEach(h=>heroXp(h,f.xp*0.25));
    const fm=R.getFoe&&R.getFoe(i);setTimeout(()=>R.killMesh&&R.killMesh(fm),330);if(f.boss){boom('VICTOIRE !','#2bb673','50%',1);setTimeout(()=>sfx('win'),300)}if(f.ch&&!(S.stDone||{})[f.ch]){S.stDone=S.stDone||{};S.stDone[f.ch]=1;const ch=STORY.find(c=>c.w===f.ch);S.shards=(S.shards||0)+ch.rw;S.gems=(S.gems||0)+10;save();whenFree(()=>storyModal(ch,'out'),1400)}});
