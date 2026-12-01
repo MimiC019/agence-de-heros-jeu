@@ -412,6 +412,9 @@ nav.tabs button:disabled{opacity:.45;filter:grayscale(.7)}
 .map.map3d{position:relative;background:#9fd2ee}.map.map3d canvas{display:block;width:100%;cursor:grab}.map.map3d canvas:active{cursor:grabbing}
 .v3d,.t3d{position:relative;border:3px solid #16161c;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#5a5266,#1c1a24);margin:6px 0 10px}.v3d{height:210px}.t3d{height:300px;background:linear-gradient(#8ec8ea,#dff0fa)}.v3d canvas,.t3d canvas{display:block}
 .t3hint{position:absolute;left:8px;bottom:6px;font:800 11px Nunito,sans-serif;background:rgba(255,255,255,.85);border-radius:6px;padding:1px 6px;pointer-events:none}
+.minis .hcard{animation:none}.minis .hcard.spin1{animation:meetSpin .9s cubic-bezier(.2,1.1,.4,1) both}.minis .hcard.respin{animation:meetSpin .8s cubic-bezier(.2,1.1,.4,1)}
+@keyframes meetSpin{0%{transform:perspective(700px) rotateY(-360deg) scale(.85)}70%{transform:perspective(700px) rotateY(12deg) scale(1.03)}100%{transform:perspective(700px) rotateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.minis .hcard,.minis .hcard.respin{animation:none}}
 .calls{border:3px solid #16161c;border-radius:14px;padding:10px;background:#fff7e0;box-shadow:3px 3px 0 #16161c}.calls h3{margin:0 0 6px}.call{border-top:2px dashed #d9cfb8;padding-top:8px;margin-top:8px}.call:first-of-type{border-top:0;margin-top:0;padding-top:0}
 .chd{display:flex;gap:8px;align-items:center}.chd small{display:block;color:#555}.ring{font-size:26px}@media(prefers-reduced-motion:no-preference){.ring{animation:ringR 1.2s ease-in-out infinite}}@keyframes ringR{0%,60%,100%{transform:rotate(0)}65%,75%,85%{transform:rotate(-14deg)}70%,80%,90%{transform:rotate(14deg)}}
 .copts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:6px}.copt{font:inherit;text-align:left;cursor:pointer;border:3px solid var(--tc);border-left-width:8px;border-radius:12px;background:#fff;padding:6px 8px;display:flex;flex-direction:column;gap:3px;color:#16161c}.copt:hover{background:color-mix(in srgb,var(--tc) 12%,#fff)}.copt small{color:#555}
@@ -4311,7 +4314,7 @@ function renderTabs(){
 }
 function renderAll(){renderTabs();renderSolo();renderHeroes();renderMissions();renderDefis()}
 const foldKey=c=>c.id||((c.firstElementChild&&c.firstElementChild.textContent)||'').replace(/[\d·/ ]+/g,' ').trim().slice(0,30);
-window.decorateCards=decorateCards;function decorateCards(){for(const c of document.querySelectorAll('main .card')){if(c.id==='mc'||c.classList.contains('cmbquick')||c.closest('[hidden]'))continue;const f=c.firstElementChild;if(!f||!/^H2$|^DIV$/.test(f.tagName)||!(f.tagName==='H2'||f.querySelector('h2')))continue;
+const spunMeet=new Set();window.decorateCards=decorateCards;function decorateCards(){for(const c of document.querySelectorAll('main .card')){if(c.id==='mc'||c.classList.contains('cmbquick')||c.closest('[hidden]'))continue;const f=c.firstElementChild;if(!f||!/^H2$|^DIV$/.test(f.tagName)||!(f.tagName==='H2'||f.querySelector('h2')))continue;
  const k=foldKey(c);if(!c.querySelector(':scope>.foldb')){const b=document.createElement('button');b.className='foldb';b.textContent='▾';b.dataset.fold=k;b.setAttribute('aria-label','Replier ou déplier');c.appendChild(b)}c.classList.toggle('fold',!!(S.fold||{})[k])}}
 {let dq=0;new MutationObserver(()=>{if(dq)return;dq=requestAnimationFrame(()=>{dq=0;decorateCards()})}).observe(document.querySelector('main'),{childList:true,subtree:true})}
 function tickTimers(){
@@ -4340,6 +4343,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  if(e.target.id==='m'&&S.power&&!$('mc').querySelector('#svLoad')){close();return}
  {const b=e.target.closest('[data-snd],[data-mus]');if(b){if(b.dataset.snd!=null)S.snd=S.snd===0?1:0;else{S.mus=S.mus===0?1:0;AU.unlock();S.mus?AU.startMusic():AU.stopMusic()}sndBtns();save();return}}
  if(e.target.closest('.m3hud,.m3op')&&CITY.zoneClick(e.target))return;
+ {const mc=e.target.closest('.minis .hcard');if(mc){mc.classList.remove('respin');void mc.offsetWidth;mc.classList.add('respin');mc.addEventListener('animationend',()=>mc.classList.remove('respin'),{once:true})}}
  const op=e.target.closest('[data-open]');if(op){openMission(+op.dataset.open);return}
  const g=e.target.closest('[data-goto]');if(g){const el=$(g.dataset.goto);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flashy');void el.offsetWidth;el.classList.add('flashy')}return}
  const t=e.target.closest('button');if(!t)return;
