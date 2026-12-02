@@ -268,7 +268,7 @@ nav.tabs{gap:4px;align-items:flex-end;padding-left:4px;padding-right:4px}
 nav.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:58px;padding:4px 1px 3px;font-size:clamp(12px,3.4vw,20px);letter-spacing:0;line-height:1;border-top:5px solid var(--tc);transition:transform .15s,background .2s}
 nav.tabs .ti{font-size:22px;line-height:1;display:block;transition:transform .2s}
 nav.tabs .tl{display:block;white-space:nowrap;overflow:visible;font-size:min(17px,2.9vw);letter-spacing:0}
-nav.tabs button[data-v=equip] .tl{font-size:min(16px,2.3vw)}
+
 nav.tabs .ti{font-size:min(22px,5vw)}
 nav.tabs button[aria-selected=true]{background:var(--tc);color:#fff;transform:translateY(-6px);box-shadow:3px 3px 0 var(--line)}
 nav.tabs button[aria-selected=true] .ti{animation:tbounce 1.6s ease-in-out infinite}
@@ -667,7 +667,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
 
 <nav class="tabs" role="tablist">
  <button role="tab" data-v="solo" style="--tc:#e63946"><span class="ti">🦸</span><span class="tl">Héros</span></button>
- <button role="tab" data-v="equip" style="--tc:#2a6fdb"><span class="ti">🎽</span><span class="tl">Équipement</span></button>
+ <button role="tab" data-v="equip" style="--tc:#2a6fdb" aria-label="Équipement" title="Équipement"><span class="ti">🎽</span><span class="tl">Équip.</span></button>
  <button role="tab" data-v="agence" style="--tc:#7b2cbf" disabled><span class="ti">👥</span><span class="tl">Agence</span></button>
  <button role="tab" data-v="combat" class="tcombat" style="--tc:#f5a300" aria-selected="true"><span class="ti">⚔️</span><span class="tl">Combat</span></button>
  <button role="tab" data-v="missions" style="--tc:#2bb673" disabled><span class="ti">🗺️</span><span class="tl">Ville</span><span class="lock">🔒</span></button>
