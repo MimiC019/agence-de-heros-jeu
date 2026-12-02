@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <title>Nova Force</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Knewave&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: comic-book, punchy, playful but readable
    IDEA: a comic page — panels with ink borders, halftone sky, speech-bubble numbers
@@ -3363,10 +3363,12 @@ function emblem(cx,cy,k){const K='#16161c';return`<g transform="translate(${cx} 
  <ellipse cx="-24" cy="-4" rx="12" ry="8" fill="#fff"/><ellipse cx="24" cy="-4" rx="12" ry="8" fill="#fff"/>
  <path d="M30 -70 L-8 -4 L16 -4 L-14 70 L44 -18 L18 -18 L50 -70Z" fill="#ffffff" stroke="${K}" stroke-width="7" stroke-linejoin="round" transform="translate(58 30) scale(.62) rotate(10)"/>
  <path d="M-30 -44 Q-10 -58 14 -50" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75"/></g>`}
-function logoSVG(w){const K='#16161c',nm=GAME.name.toUpperCase(),fs=nm.length>14?50:nm.length>8?62:86;return`<svg viewBox="0 0 400 330" ${w?`width="${w}"`:''} class="logo" role="img" aria-label="${GAME.name}">
- <use href="#fzFR" x="100" y="0" width="200" height="200"/>
- <g transform="rotate(-4 200 262)"><path d="M18 222 L382 222 L370 300 L30 300Z" fill="${K}" transform="translate(6 7)"/><path d="M18 222 L382 222 L370 300 L30 300Z" fill="#1e3a8a" stroke="${K}" stroke-width="7" stroke-linejoin="round"/><path d="M18 222 L0 242 L30 300Z M382 222 L400 242 L370 300Z" fill="#e63946" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>
- <text x="200" y="${262+fs*.36}" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="${fs}" fill="#ffd23f" stroke="${K}" stroke-width="10" paint-order="stroke" ${nm.length>8?'textLength="320" lengthAdjust="spacingAndGlyphs"':'letter-spacing="8"'}>${nm}</text></g></svg>`}
+function logoSVG(w){const K='#16161c',ws=GAME.name.toUpperCase().split(' ').slice(0,2),fs=76,y0=262,F="Knewave,Bangers,Impact,sans-serif";
+ const ln=(fill,sw,dx,dy)=>ws.map((t,i)=>`<text x="${200+dx}" y="${y0+i*fs*.92+dy}" text-anchor="middle" font-family="${F}" font-size="${fs}" fill="${fill}" stroke="${K}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" ${t.length>3?'textLength="'+Math.min(250,t.length*52)+'" lengthAdjust="spacingAndGlyphs"':''}>${t}</text>`).join('');
+ let ext='';for(let k=8;k>0;k--)ext+=ln(K,8,k*1.2,k*1.4);
+ const h=ws.length>1?430:360;
+ return`<svg viewBox="-20 0 440 ${h}" ${w?`width="${w}"`:''} class="logo" role="img" aria-label="${GAME.name}"><defs><linearGradient id="nfTg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs>
+ <use href="#fzFR" x="115" y="0" width="170" height="170"/><g transform="skewX(-8) translate(34 0)">${ext}${ln('url(#nfTg)',6,0,0)}</g></svg>`}
 function iconSVG(){return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><pattern id="d" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3.4" fill="#fff" opacity=".22"/></pattern>
  <radialGradient id="g" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient></defs>
  <rect width="512" height="512" fill="url(#g)"/><rect width="512" height="512" fill="url(#d)"/>
@@ -3694,11 +3696,17 @@ function renderShop(){if(!S.power)return;shopEnsure();if(S.gems==null)S.gems=50;
   return`<div class="shh" style="--rc:${R.c};--pc:${p.c}"><div class="shf">${figure(p.c,1,look(h))}</div><b>${esc(h.name)}</b><small><i style="background:${R.c}">${R.n}</i> ${p.n}</small>${own?'<em>Déjà dans l’agence : +1 ★</em>':''}<button class="btn" data-buyhero="${i}" ${h.sold?'disabled':''}>${h.sold?'Vendu ✔':'💎 '+GPR[h.r]}</button></div>`}).join('')}</div>`;
  $('shopChests').innerHTML=`<h2>🎁 Coffres à héros</h2><p class="muted" style="margin:2px 0 10px">Chaque coffre contient un héros. Un doublon lui donne une étoile ★. <b>Légendaire garanti</b> dans <b>${PITY-(S.pity||0)}</b> coffre${PITY-(S.pity||0)>1?'s':''}.</p>
   <div class="shgrid chs">${Object.entries(CHESTS).map(([k,C])=>`<div class="shc ch-${k}" style="--cc:${C.c}"><div class="chimgw">${chestImg(k)?`<img class="chimg" src="${chestImg(k)}" alt="Coffre ${C.n}">`:`<div class="hbox mini" style="--cc:${C.c}"><div class="hlid"></div><div class="chbody">${C.i}</div></div>`}</div><b>Coffre ${C.n}</b><div class="odds">${C.odds.map((o,i)=>o?`<span style="--rc:${RAR[i].c}">${RAR[i].n} <b>${o} %</b></span>`:'').join('')}</div>${tx[k]?`<small>🎟️ ${tx[k]} ticket${tx[k]>1?'s':''}</small>`:''}<button class="btn" data-chestbuy="${k}">${tx[k]?'🎟️ Utiliser un ticket':'💎 '+C.p}</button></div>`).join('')}</div>`;
- const pot=S.potions||0,bo=boostOn();
- $('shopBonus').innerHTML=`<h2>⚡ Bonus</h2><div class="shbon">
-  <div><span class="oi">🧪</span><b>Potion Héroïx ×2</b><small>Double tous les Héroïx gagnés pendant 30 min.${bo?` <b>Active encore <span data-end="${S.boostU}"></span></b>`:''}</small><span class="row" style="gap:6px">${pot?`<button class="btn" data-potion>Boire (${pot})</button>`:''}<button class="btn alt" data-buypot>💎 15</button></span></div>
-  <div><span class="oi">🎒</span><b>+10 places d’inventaire</b><small>${invCap()} places actuellement.</small><button class="btn alt" data-buyinv ${(S.invUp||0)>=INVMAX?'disabled':''}>💎 40</button></div>
-  <div><span class="oi">✦</span><b>Éclat cosmique</b><small>+10 % de puissance pour toujours, comme ceux des boss.</small><button class="btn alt" data-buyshard>💎 60</button></div></div>`}
+ const pot=S.potions||0,now=Date.now(),on=k=>(S[k]||0)>now,act=k=>on(k)?` <b class="bon">Actif encore <span data-end="${S[k]}"></span></b>`:'',
+  nAct=(S.active||[]).filter(x=>x.end>now).length,nCall=(S.calls||[]).filter(c=>c.exp>now).length,cOk=S.heroes.length&&unl('missions');
+ $('shopBonus').innerHTML=`<h2>⚡ Bonus</h2><p style="margin:2px 0 8px;font-size:13px;opacity:.75">Payables uniquement en 💎 Cristaux. Les bonus d’1&nbsp;h se cumulent si tu en reprends.</p><div class="shbon">
+  <div><span class="oi">🪙</span><b>Gains ×2 · 1 h</b><small>Double tous les Héroïx gagnés.${act('boostU')}${pot?`<br><button class="btn sm" data-potion style="margin-top:4px;padding:3px 9px;font-size:13px">🧪 Boire une potion (${pot})</button>`:''}</small><button class="btn alt" data-bon="boostU">💎 ${BONP.boostU}</button></div>
+  <div><span class="oi">📘</span><b>XP ×2 · 1 h</b><small>Double l’XP de ton héros et de tes recrues.${act('xpU')}</small><button class="btn alt" data-bon="xpU">💎 ${BONP.xpU}</button></div>
+  <div><span class="oi">🎒</span><b>Objets ×2 · 1 h</b><small>Les vilains lâchent 2× plus souvent un objet.${act('lootU')}</small><button class="btn alt" data-bon="lootU">💎 ${BONP.lootU}</button></div>
+  <div><span class="oi">⏩</span><b>Vitesse ×3 · 1 h</b><small>Le combat affiché va 3× plus vite.${act('spdU')}</small><button class="btn alt" data-bon="spdU">💎 ${BONP.spdU}</button></div>
+  <div><span class="oi">🚀</span><b>Mission terminée tout de suite</b><small>${nAct?`Termine la mission en cours qui finit le plus tard (${nAct} en cours).`:'Aucune mission en cours pour l’instant.'}</small><button class="btn alt" data-bonmis ${nAct?'':'disabled'}>💎 ${BONP.mis}</button></div>
+  <div><span class="oi">📞</span><b>Un appel d’urgence en plus</b><small>${cOk?(nCall>=5?'Déjà 5 appels en attente.':'Un nouvel appel arrive tout de suite dans la Ville.'):'Disponible quand la Ville est débloquée.'}</small><button class="btn alt" data-boncall ${cOk&&nCall<5?'':'disabled'}>💎 ${BONP.call}</button></div></div>`}
+const BONP={boostU:20,xpU:20,lootU:25,spdU:30,mis:10,call:15},BONN={boostU:['GAINS ×2 !','🪙 Gains ×2 pendant 1 h','#f5b700'],xpU:['XP ×2 !','📘 XP ×2 pendant 1 h','#3b82f6'],lootU:['OBJETS ×2 !','🎒 Objets ×2 pendant 1 h','#2bb673'],spdU:['VITESSE ×3 !','⏩ Vitesse ×3 pendant 1 h','#e63946']};
+const bonOn=k=>(S[k]||0)>Date.now();
 
 
 /* ---------- coffre-fort 3D (Blender) et salles de la tour en 3D ---------- */
@@ -4187,7 +4195,7 @@ const CITY=(()=>{let zoomV=1.45,panX=0,panZ=0,pan0=null,pts=new Map(),pinch0=nul
 /* ---------- écran titre ---------- */
 function splash(){const has=!!S.power,sp=document.createElement('div');sp.id='splash';
  const hero=has?figure(POW[S.power].c,0,lookEq({name:S.name,power:S.power},'me')):'';
- sp.innerHTML=`<div class="sprays"></div><div class="spdots"></div>${isXmas()?'<div class="snowf"></div>':''}<div class="spin">${logoSVG()}<p class="spsub">${esc(GAME.sub)}</p>
+ sp.innerHTML=`<div class="sprays"></div><div class="spdots"></div>${isXmas()?'<div class="snowf"></div>':''}<div class="spin">${logoSVG()}
   ${has?`<div class="sphero">${hero}</div><p class="spinfo">${esc(S.name)} · Niv. ${S.lvl} · Vague ${S.wave} · ${S.heroes.length} héros</p>`:'<p class="spinfo">Une ville à protéger. Un pouvoir à découvrir.</p>'}
   <button class="btn spgo" id="spGo">▶ ${has?'Jouer':'Nouvelle partie'}</button>
   <button class="btn ghost spsave" id="spSave">💾 Sauvegarde</button></div>`;
@@ -4452,7 +4460,7 @@ function renderTop(){
  if(S.gems==null&&S.power)S.gems=50;$('cr').textContent=fmt(S.cr);$('gm').textContent=fmt(S.gems||0);$('plv').textContent=S.lvl;$('pxp').style.width=Math.min(100,S.xp/xpNeed(S.lvl)*100)+'%';$('pxpT').textContent=fmt(S.xp)+' / '+fmt(xpNeed(S.lvl))+' XP';
  for(const b of document.querySelectorAll('[data-cost]'))b.disabled=S.cr<+b.dataset.cost;
 }
-const dropMul=()=>(1+(PX().loot||0)/100)*(wkOn('fragile')?3:1)*(1+0.1*((S.bld||{}).labo||0))*(1+0.15*TL('loot'))*(1+0.12*postN('lab'));
+const dropMul=()=>(bonOn('lootU')?2:1)*(1+(PX().loot||0)/100)*(wkOn('fragile')?3:1)*(1+0.1*((S.bld||{}).labo||0))*(1+0.15*TL('loot'))*(1+0.12*postN('lab'));
 const INVMAX=20,invCap=()=>40+10*(S.invUp||0),invUpCost=()=>Math.ceil(200*1.18**Math.min(60,Math.max(0,S.best-1))*1.5**(S.invUp||0));
 const sellVal=it=>Math.ceil(20*1.18**Math.min(60,S.best-1)*(1+it.r*2)*(.78+((it.id*2654435761>>>0)%997)/997*.44)*(1+(it.v||0)/200)*(1+(it.up||0)*.15));
 function dropItem(bonus){if(!unl('items'))return;S.inv=S.inv||[];const r=Math.min(4,rollRar()+(bonus||0)),ks=Object.keys(SLOTS),sl=ks[Math.floor(Math.random()*ks.length)];
@@ -5004,6 +5012,9 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.chestbuy){if(!$('m').hidden)close();openChestH(t.dataset.chestbuy)}
  else if(t.dataset.buyhero!=null){const h=S.shop.h[+t.dataset.buyhero];if(!h||h.sold)return;if(!S.heroes.some(x=>x.name===h.name)&&!canTakeHero())return;if(!gemsPay(GPR[h.r]))return;h.sold=1;const res=giveHero(h);save();renderAll();renderShop();renderTop();sfx('win');modal(`<div class="chopen"><h2>Héros acheté !</h2>${heroReveal(h,res)}<button class="btn" data-close>Génial</button></div>`);requestAnimationFrame(()=>{const c=document.querySelector('#mc .hrcard');c&&c.classList.add('flip')})}
  else if(t.dataset.offer!=null){const off=OFFERS[S.shop.off];if(S.shop.offBought)return;if(S.shop.off<2&&!canTakeHero())return;if(!gemsPay(off.p))return;S.shop.offBought=1;off.go();save();renderShop();renderTop()}
+ else if(t.dataset.bon){const k=t.dataset.bon,n=BONN[k];if(!n||!gemsPay(BONP[k]))return;S[k]=Math.max(Date.now(),S[k]||0)+3600e3;sfx('win');boom(n[0],n[2],'50%',1);toast(n[1]);save();renderShop();renderTop()}
+ else if(t.dataset.bonmis!=null){const now=Date.now(),l=(S.active||[]).filter(x=>x.end>now).sort((a,b)=>b.end-a.end)[0];if(!l||!gemsPay(BONP.mis))return;l.end=now;teamOf(l.team).forEach(x=>{if(x.busy)x.busy.end=now});sfx('win');toast('🚀 Mission « '+esc(l.name)+' » terminée !');autoResolve().forEach(r=>toast(reportHtml(r)));save();renderAll();renderShop();renderTop()}
+ else if(t.dataset.boncall!=null){const now=Date.now();S.calls=(S.calls||[]).filter(c=>c.exp>now);if(S.calls.length>=5||!gemsPay(BONP.call))return;S.calls.push(makeCall());sfx('boss');toast('📞 <b>Appel d’urgence !</b> Il t’attend dans la Ville.');save();renderShop();renderTop()}
  else if(t.dataset.buypot!=null){if(!gemsPay(15))return;S.potions=(S.potions||0)+1;toast('🧪 Potion ajoutée à ta réserve');save();renderShop();renderTop()}
  else if(t.dataset.potion!=null){if(!(S.potions>0))return;S.potions--;S.boostU=Math.max(Date.now(),S.boostU||0)+1800e3;sfx('win');boom('HÉROÏX ×2 !','#f5b700','50%',1);toast('🧪 Potion bue : Héroïx ×2 pendant 30 min');save();renderShop();renderTop()}
  else if(t.dataset.buyinv!=null){if((S.invUp||0)>=INVMAX||!gemsPay(40))return;S.invUp=(S.invUp||0)+1;toast(`🎒 Inventaire agrandi : ${invCap()} places`);save();renderShop();renderTop()}
@@ -5667,9 +5678,9 @@ const R={};
 const WORD={feu:'FWOOSH !',glace:'KRRSH !',elec:'ZZAP !',psy:'WOOM !',force:'POW !',vitesse:'ZIP ZIP !',ombre:'SHHHK !',eau:'SPLASH !',metal:'KLANG !',nature:'KRRAK !',lumiere:'FLASH !',son:'BWAAM !'};
 const MELEE={force:1,vitesse:1};
 function boom(txt,color,left,big){const st=$('stage'),b=document.createElement('span');b.className='boom'+(big?' big':'');b.textContent=txt;b.style.setProperty('--c',color);b.style.left=left;st.appendChild(b);setTimeout(()=>b.remove(),big?1400:520)}
-function gainXp(n){n*=1+0.1*TL('legend');S.xp+=n;let up=0;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;up=1;bump('levels')}
+function gainXp(n){n*=(1+0.1*TL('legend'))*(bonOn('xpU')?2:1);S.xp+=n;let up=0;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;up=1;bump('levels')}
  if(up){S.me=maxHp();boom('NIVEAU '+S.lvl+' !','#2a6fdb','50%',1);sfx('lvl');S.log='Niveau '+S.lvl+' : plus fort, plus résistant !';checkMeet();renderSolo()}}
-function heroXp(h,n){h.xp=(h.xp||0)+n;while(h.xp>=hxpNeed(h.lvl)){h.xp-=hxpNeed(h.lvl);h.lvl++}}
+function heroXp(h,n){n*=bonOn('xpU')?2:1;h.xp=(h.xp||0)+n;while(h.xp>=hxpNeed(h.lvl)){h.xp-=hxpNeed(h.lvl);h.lvl++}}
 let hc=0,nextAt=0;
 const hitOn=(f,mult)=>myDmg()*elMul(S.power,f.el)*mult+resting().reduce((a,h)=>a+allyOf(h)*elMul(h.power,f.el),0);
 const ULT={feu:'Tempête de feu',glace:'Ère glaciaire',elec:'Orage titanesque',psy:'Onde mentale',force:'Séisme',vitesse:'Mille coups',ombre:'Éclipse',eau:'Raz-de-marée',metal:'Pluie d’acier',nature:'Jungle furieuse',lumiere:'Supernova',son:'Hurlement sonique'};
@@ -5733,7 +5744,7 @@ function fight(dt){
    else if(Math.random()<(f.boss?0.4:0.03)*dropMul())dropItem(f.boss?1:0);gainXp(gx);resting().forEach(h=>heroXp(h,f.xp*0.25));
    const fm=R.getFoe&&R.getFoe(i);setTimeout(()=>R.killMesh&&R.killMesh(fm),330);if(f.boss){boom('VICTOIRE !','#2bb673','50%',1);setTimeout(()=>sfx('win'),300)}if(f.ch&&!(S.stDone||{})[f.ch]){S.stDone=S.stDone||{};S.stDone[f.ch]=1;const ch=STORY.find(c=>c.w===f.ch);S.shards=(S.shards||0)+ch.rw;S.gems=(S.gems||0)+10;save();whenFree(()=>storyModal(ch,'out'),1400)}});
   if(!alive().length){const wh=.25+(X.wheal||0)/100;S.me=Math.min(maxHp(),S.me+maxHp()*wh);resting().forEach(h=>h.hp=Math.min(allyHp(h),hpOf(h)+allyHp(h)*wh));S.wave++;S.best=Math.max(S.best,S.wave);checkMeet();wkCheck();bump('waves');
-   if(S.wave%5===0)renderSolo();nextAt=Date.now()+2900;
+   if(S.wave%5===0)renderSolo();nextAt=Date.now()+(bonOn("spdU")?970:2900);
    if(R.travel){let nz;const xmz=isXmas();do{nz=Math.floor(Math.random()*R.zoneCount)}while((nz===(S.zone||0)||(R.zoneXm&&R.zoneXm(nz)&&!xmz))&&R.zoneCount>1);if(xmz&&R.zoneXm&&!R.zoneXm(S.zone||0)&&Math.random()<.35)nz=R.zoneCount-1;S.zone=nz;S.wx=rollWx(nz);setTimeout(()=>{R.setWeather&&R.setWeather(S.wx);if(S.wx!=='clair')setTimeout(()=>toast(wxTxt()),1200);renderSolo()},1400);$('wave').textContent='Zone nettoyée !';$('foeN').textContent='Aucun ennemi';$('foeHp').style.width='0%';$('foeHpT').textContent='';$('foeEl').textContent='';
     setTimeout(()=>{R.travel(nz);$('wave').textContent='En route…';setTimeout(()=>boom('→ '+R.zoneName(nz),'#2a6fdb','50%',1),300)},1150)}$('meHp').style.width=Math.max(0,S.me/maxHp()*100)+'%';$('log').innerHTML=S.log;return}}
  S.foes.forEach((f,i)=>{if(f.hp<=0)return;f.cd+=dt;if(f.cd>=(wkOn('rapide')?.65:1.3)*(1+(X.slow||0)/100)){f.cd=0;R.attack&&R.attack('foe'+i);
@@ -5768,7 +5779,7 @@ function drawFightSafe(){if(!S.foes||!alive().length)newWave();else if(!foeShown
 let prev=Date.now(),acc=0,availKey=null;
 setInterval(()=>{
  const now=Date.now(),dt=(now-prev)/1000;prev=now;AU.setMode(view==='combat'?(S.foes&&isBoss()?'boss':'combat'):'qg');
- acc+=dt;if(!$('splash')&&($('m').hidden||!$('mc').querySelector('.bd')))fight(dt);
+ acc+=dt;if(!$('splash')&&($('m').hidden||!$('mc').querySelector('.bd'))){fight(dt);if(bonOn('spdU')&&!S.koUntil){fight(dt);fight(dt)}}
  tickTimers();
  if(acc>=1){if(S.power){tickCity(acc);maybeEvent();{const n0=(S.calls||[]).length;maybeCall();if(view==='missions'&&(S.calls||[]).length!==n0)renderMissions()}newDay();checkGoals();checkUnlocks();if(view==='defis'){const dk=JSON.stringify([S.day,S.quests&&S.quests.map(q=>(q.done?2:0)+(q.ready?1:0)),S.qBonus,S.chest&&S.chest.got,S.wb&&S.wb.hp,S.wbt,Object.keys(S.ach||{}).length,S.stDone,S.wk,S.tour&&S.tour.day,S.wbUntil,S.koUntil,S.dayKey]);if(dk!==renderDefis.k){renderDefis.k=dk;renderDefis()}}if(view==='agence'&&agTab==='tour'&&$('m').hidden)renderTour()}acc=0;wake();renderTop();{const k=resting().map(h=>h.id).join()+'|'+S.heroes.filter(avail).map(h=>h.id).join();if(k!==availKey){availKey=k;if(S.power){renderSolo();renderHeroes();if(view==='missions')renderMissions()}}}if(S.buy==='max'){if(view==='solo'&&S.power)renderSolo();if(view==='agence')renderHeroes()}if(!S.enc&&view==='solo'&&S.power)renderMeet();
   autoResolve().forEach(r=>toast(reportHtml(r)));
