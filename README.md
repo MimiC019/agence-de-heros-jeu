@@ -1,4 +1,4 @@
-# Capéo
+# Nova Force
 
 Jeu idle de super-héros (prototype web). Jouer : https://mimic019.github.io/agence-de-heros-jeu/
 

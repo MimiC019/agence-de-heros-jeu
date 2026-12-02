@@ -400,6 +400,7 @@ nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
 .advd.op .tp{background:#2a1a10;filter:none}
 .advd.op .tg{background:transparent;border-color:transparent;box-shadow:none;color:#ffd23f;font-size:22px;text-shadow:1.5px 1.5px 0 #16161c}.advd.op .bw{top:-6px;left:60%;transform:rotate(20deg);font-size:16px}
 .advd.td .fr{outline:3px solid #ffd23f;outline-offset:2px}.advd.td .gf{filter:drop-shadow(0 0 6px #ffd23f)}
+.vhrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:26px}.vh{filter:grayscale(.2)}.vh.on{animation:popIn .5s}.vhn{font:400 26px Bangers,Impact,sans-serif;color:#c1121f;margin-left:8px}.venv{display:flex;gap:10px;flex-wrap:wrap}.venvh{width:96px;text-align:center;border:2.5px solid #16161c;border-radius:10px;padding:6px;background:linear-gradient(180deg,#ffe0ec,#fff);box-shadow:2px 2px 0 #16161c}.venvf{position:relative}.venvf svg{width:60px;height:auto}.venvf span{position:absolute;right:6px;top:0;font-size:20px}.venvh b{display:block;font-size:13px}.venvh small{color:var(--soft);font-size:11px}
 .galw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.galsvg{width:150px;height:150px;flex:none;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.25))}.galtx{flex:1;min-width:150px;display:flex;flex-direction:column;position:relative}.galn{font:400 38px Bangers,Impact,sans-serif;color:#c1121f;line-height:1}.galok{margin:6px 0 0;font-weight:800;color:#8a5a00}.galcr{width:70px;position:absolute;right:0;top:-6px}.galcr svg{width:100%;height:auto}
 .advm{text-align:center}.advbig{font-size:64px;line-height:1}
 @media(prefers-reduced-motion:no-preference){.advd:not(:disabled){animation:wobble 2.6s ease-in-out infinite}.advd:not(:disabled):nth-child(2n){animation-delay:-1.3s}.advbig{animation:popIn .6s cubic-bezier(.2,1.4,.4,1)}}
@@ -650,6 +651,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
  <section id="v-defis" hidden>
   <div class="card" id="advCard" hidden></div>
   <div class="card" id="galCard" hidden></div>
+  <div class="card" id="valCard" hidden></div>
   <div class="card" id="wkCard"></div>
   <div class="card" id="tourCard"></div>
   <div class="card" id="storyCard"></div>
@@ -3344,6 +3346,18 @@ function lookEditor(){if(!lkDraft){const cur=look({name:S.name,power:S.power});l
   <div class="edl">${Object.keys(ED_OPT).filter(k=>k!=='skirt'||d.g==='f').filter(k=>k!=='beard'||d.g!=='f').map(row).join('')}</div></div>
   <p class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-lksave>✔ Enregistrer</button><button class="btn alt" data-lkrand>🎲 Au hasard</button><button class="btn ghost" data-lkreset>Look d’origine</button><button class="btn ghost" data-lkclose>Annuler</button></p>`)}
 
+/* ---------- événement de février : la Saint-Valentin des Vilains ---------- */
+function valSt(){const y=new Date().getFullYear();if(!S.val||S.val.y!==y)S.val={y,n:0,env:[],d:''};const v=S.val;v.env=v.env.filter(id=>S.heroes.some(h=>h.id===id));
+ const k=dayKey();if(isVal()&&v.d!==k&&v.n<7){v.d=k;const c=S.heroes.filter(h=>!v.env.includes(h.id));if(c.length&&v.env.length<3)v.env.push(c[Math.floor(Math.random()*c.length)].id)}return v}
+const isEnv=h=>isVal()&&S.val&&S.val.env&&S.val.env.includes(h.id);
+function valFree(team){const v=valSt();const fr=team.filter(h=>v.env.includes(h.id));if(!fr.length)return;v.env=v.env.filter(id=>!fr.some(h=>h.id===id));const before=v.n;v.n=Math.min(7,v.n+fr.length);
+ setTimeout(()=>toast(`💖 ${fr.map(h=>esc(h.name)).join(', ')} ${fr.length>1?'sont libérés':'est libéré'} du sort de Cupidon Noir ! Cœurs : <b>${v.n} / 7</b>`),600);
+ if(before<7&&v.n>=7){const it={id:++S.seq,slot:'cape',r:4,m:4,v:Math.round(IV[4]*1.15)};S.inv=S.inv||[];S.inv.push(it);S.shards=(S.shards||0)+10;setTimeout(()=>{boom('CAPE DE CUPIDON !','#ff4f8b','50%',1);toast(`${itemImg(it,30)} Tu as réuni les 7 cœurs ! <b>Cape de Cupidon</b> ajoutée à l’inventaire + ✦ 10`)},1400)}}
+function renderVal(){const c=$('valCard');if(!c)return;if(!isVal()){c.hidden=true;return}c.hidden=false;const v=valSt(),hs=v.env.map(id=>S.heroes.find(h=>h.id===id)).filter(Boolean);
+ const hearts=[...Array(7)].map((_,i)=>`<span class="vh${i<v.n?' on':''}">${i<v.n?'💖':'🤍'}</span>`).join('');
+ c.innerHTML=`<h2>💘 La Saint-Valentin des Vilains</h2><p class="muted" style="margin:2px 0 10px">Tout le mois de février, <b>Cupidon Noir</b> envoûte un de tes héros chaque jour (3 au maximum à la fois). Envoie un héros envoûté en <b>mission</b> : si elle réussit, il est libéré et tu gagnes un <b>cœur</b>. Avec <b>7 cœurs</b>, tu gagnes la <b>Cape de Cupidon</b> (légendaire) et ✦ 10. En combat, des chérubins farceurs viennent aussi te taquiner.</p>
+ <div class="vhrow">${hearts}<b class="vhn">${v.n} / 7</b></div>
+ ${v.n>=7?'<p class="galok">💖 Cape de Cupidon gagnée ! Elle t’attend dans l’inventaire de l’onglet Équipement.</p>':hs.length?`<h3 style="margin:12px 0 6px">Héros envoûtés</h3><div class="venv">${hs.map(h=>`<div class="venvh"><div class="venvf">${figure(POW[h.power].c,1,look(h))}<span>💘</span></div><b>${esc(h.name)}</b><small>${h.busy?'en mission…':'à envoyer en mission'}</small></div>`).join('')}</div>`:'<p class="muted" style="margin:10px 0 0">Aucun héros envoûté pour l’instant. Cupidon Noir frappera demain…</p>'}`}
 /* ---------- événement de janvier : la Galette des Vilains ---------- */
 function galSt(){const y=new Date().getFullYear();if(!S.gal||S.gal.y!==y)S.gal={y,n:0,d:'',dn:0};return S.gal}
 function galFeve(){const g=galSt();if(g.n>=10)return;const k=dayKey();if(g.d!==k){g.d=k;g.dn=0}if(g.dn>=3||Math.random()>.35)return;g.dn++;g.n++;
@@ -4270,17 +4284,19 @@ const CRE=[['Troll des égouts','troll'],['Gobelin voleur','gob'],['Orque mercen
 const XCRE=[['Lutin farceur','gob'],['Troll des neiges','troll'],['Orque en pull de Noël','orc'],['Squelette de glace','skel'],['Renne enragé','wolf'],['Bonhomme de neige maléfique','snow']];
 const isGal=()=>{try{if(localStorage.getItem('gal-test'))return true}catch(e){}const d=new Date();return d.getMonth()===0&&d.getDate()>=7};
 const GCRE=[['Roi des Gobelins','gob'],['Roi Troll','troll'],['Orque couronné','orc'],['Squelette royal','skel'],['Loup-roi','wolf']];
+const isVal=()=>{try{if(localStorage.getItem('val-test'))return true}catch(e){}return new Date().getMonth()===1};
+const VCRE=[['Chérubin farceur','gob'],['Troll transi','troll'],['Orque au cœur brisé','orc'],['Squelette romantique','skel']];
 const isXmas=()=>{try{if(localStorage.getItem('noel-test'))return true}catch(e){}const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)};
 const BOSSL=[['Comte Draculo','dracula'],['La Créature de Frankenstone','frank'],['Méduzza','meduse'],['Le Minautore','mino'],['Mister Hydros','hyde'],['Professeur Moriarkus','moriarty']];
 const S2L=[['Baronne Brume','meduse'],['Capitaine Rouille','frank'],['Le Jongleur Fou','moriarty'],['Mécanomage','hyde'],['Entropie Oméga','entropie']];
-const typeOf=n=>{if(n==='Docteur Entropie')return'entropie';{const y=S2L.find(a=>a[0]===n);if(y)return y[1]}const x=[...CRE,...BOSSL,...XCRE,...GCRE].find(a=>a[0]===n);return x?x[1]:'golem'};
+const typeOf=n=>{if(n==='Docteur Entropie')return'entropie';{const y=S2L.find(a=>a[0]===n);if(y)return y[1]}const x=[...CRE,...BOSSL,...XCRE,...GCRE,...VCRE].find(a=>a[0]===n);return x?x[1]:'golem'};
 const BAD=CRE.map(a=>a[0]);
 const BOSS=BOSSL.map(a=>a[0]);
 const BADC=['#4a4e69','#6a994e','#5c5470','#9a031e','#3d405b','#7f5539'];
 const bossWave=w=>w%10===0||(w>=25&&w%5===0);
 function spawn(){const w=S.wave,boss=bossWave(w),n=boss?3:Math.min(4,1+Math.floor((w-1)/3)),sc=n>1?0.65:1,out=[];
  for(let i=0;i<n;i++){const big=boss&&i===0,k=Math.floor(Math.random()*BAD.length),el=ORDER[Math.floor(Math.random()*ORDER.length)],hp=Math.round(10*1.2**(w-1)*(big?6:sc));
-  const ch=big&&nextCh(),chq=ch&&w>=ch.w?ch:null,_wg=wkOn('geants')?2:1,nm0=big?(chq?chq.boss:BOSS[(w<25?w/10-1:w/5-3)%BOSS.length]):BAD[k],xm=!big&&isXmas()&&Math.random()<.4,gr=!big&&!xm&&isGal()&&Math.random()<.3,nm=xm?XCRE[Math.floor(Math.random()*XCRE.length)][0]:gr?GCRE[Math.floor(Math.random()*GCRE.length)][0]:nm0,hp2=_wg*(chq&&chq.w===70?hp*2:chq&&chq.w===120?hp*3:chq&&chq.w>70?hp*1.4:hp);out.push({name:nm,t:typeOf(nm),xm:xm?1:0,gr:gr?1:0,boss:big,ch:chq?chq.w:0,el,hp:hp2,max:hp2,cd:-0.4*i,
+  const ch=big&&nextCh(),chq=ch&&w>=ch.w?ch:null,_wg=wkOn('geants')?2:1,nm0=big?(chq?chq.boss:BOSS[(w<25?w/10-1:w/5-3)%BOSS.length]):BAD[k],xm=!big&&isXmas()&&Math.random()<.4,gr=!big&&!xm&&isGal()&&Math.random()<.3,vl=!big&&!xm&&!gr&&isVal()&&Math.random()<.3,nm=xm?XCRE[Math.floor(Math.random()*XCRE.length)][0]:gr?GCRE[Math.floor(Math.random()*GCRE.length)][0]:vl?VCRE[Math.floor(Math.random()*VCRE.length)][0]:nm0,hp2=_wg*(chq&&chq.w===70?hp*2:chq&&chq.w===120?hp*3:chq&&chq.w>70?hp*1.4:hp);out.push({name:nm,t:typeOf(nm),xm:xm?1:0,gr:gr?1:0,vl:vl?1:0,boss:big,ch:chq?chq.w:0,el,hp:hp2,max:hp2,cd:-0.4*i,
    atk:2*1.16**(w-1)*(big?2:sc)*(has('glace')?0.7:1),c:big?(typeOf(nm)==='entropie'?'#5a2a8a':['dracula','moriarty','hyde'].includes(typeOf(nm))?'#1c1a24':POW[el].c):POW[el].c,
    cr:(wkOn('geants')?2:1)*(wkOn('sansult')?1.75:1)*4*1.18**(w-1)*(big?8:sc)*(has('feu')?1.4:1)*(has('elec')?1.5:1),xp:2*1.15**(w-1)*(big?10:sc)})}
  if(!boss&&S.nem&&w>=S.nem.at&&out.length){const f0=out[0],lv=S.nem.lv||1;out[0]=Object.assign({},f0,{name:S.nem.name,t:S.nem.t||f0.t,nem:1,xm:0,el:S.nem.el||f0.el,c:'#5a1a1a',hp:Math.round(f0.max*4*lv),max:Math.round(f0.max*4*lv),atk:f0.atk*1.5,cr:f0.cr*3});setTimeout(()=>{boom('NÉMÉSIS !','#e63946','50%',1);sfx('boss')},600)}
@@ -4407,7 +4423,7 @@ const EQ={
   [['Cape de velours','#b5171f','#ffcf4a','plain',0],['Cape de pluie','#ffd23f','#2b2b33','plain',1],['Cape du marché','#2a6fdb','#ffd166','stripe',0]],
   [['Cape renforcée','#6e7480','#c9ccd3','bolts',0],['Cape de la nuit','#1b1b3a','#ffe14d','stars',0],['Cape de la forêt','#2f7a2a','#8bd450','leaf',0]],
   [['Cape du Phénix','#e85d04','#ffd23f','flame',0],['Cape des glaces','#5ab8ff','#ffffff','ice',0],['Cape du roi','#9d0208','#ffffff','fur',0]],
-  [['Cape céleste','#14213d','#ffcf4a','stars',1],['Cape éternelle','#ffcf4a','#ffffff','gem',1],['Cape aurore','#7b2cbf','#7ee8ff','rainbow',1],['Cape du blizzard','#1f5fa8','#ffffff','ice',1]]],
+  [['Cape céleste','#14213d','#ffcf4a','stars',1],['Cape éternelle','#ffcf4a','#ffffff','gem',1],['Cape aurore','#7b2cbf','#7ee8ff','rainbow',1],['Cape du blizzard','#1f5fa8','#ffffff','ice',1],['Cape de Cupidon','#ff4f8b','#ffffff','hearts',1]]],
  masque:[[['Masque en carton','#d9b98a','#8b6b4a','plain',0],['Loup de carnaval','#e63946','#ffd23f','dots',0],['Bandeau ninja','#2b2b33','#e63946','plain',2]],
   [['Masque de hockey','#f3efe4','#e63946','holes',1],['Masque de soudeur','#3b3b44','#7ee8ff','visor',1],['Masque de lutteur','#2a6fdb','#ffd23f','flame',1]],
   [['Masque de chrome','#c9ccd3','#5ad1ff','plain',1],['Masque du renard','#f77f00','#ffffff','fox',0],['Masque à visière','#2b2b33','#ff3fd8','visor',0]],
@@ -4444,6 +4460,7 @@ function itemImg(it,sz){const [n,c,a,d,f]=eqDef(it),K='#16161c',o=`stroke="${K}"
    :`<path d="M14 5 L28 5 L28 26 L40 30 Q45 32 44 38 L12 38Z" fill="${c}" ${o}/><rect x="11" y="37" width="34" height="6" rx="3" fill="${a}" ${o}/><rect x="13" y="5" width="16" height="5" rx="2" fill="${a}" ${o}/>`}
  const ins=sl==='bracelet'?'M0 0 H48 V48 H0Z':sl==='cape'?'M15 9 L33 9 L42 43 Q24 47 6 43Z':sl==='masque'?'M8 12 H40 V32 H8Z':sl==='bottes'?'M14 10 H28 V36 H14Z':'M15 12 H36 V34 H15Z';
  const D={beads:[0,1,2,3,4,5,6,7,8,9].map(i=>{const t=i/10*Math.PI*2;return`<circle cx="${24+Math.cos(t)*17}" cy="${25+Math.sin(t)*11}" r="2.6" fill="${i%2?a:c}" stroke="${K}" stroke-width="1"/>`}).join(''),chain:'',stripe:`<path d="${sl==='cape'?'M20 10 L14 44 M28 10 L34 44':sl==='bottes'?'M15 30 L40 34 M15 25 L28 27':sl==='masque'?'M14 6 V40 M24 3 V44 M34 6 V40':'M14 28 H37'}" stroke="${a}" stroke-width="3"/>`,
+  hearts:[[18,19],[30,24],[22,33]].map(([x,y])=>`<path d="M${x} ${y+3} C${x-5} ${y-1} ${x-3} ${y-5} ${x} ${y-2} C${x+3} ${y-5} ${x+5} ${y-1} ${x} ${y+3}Z" fill="${a}" stroke="${K}" stroke-width="1"/>`).join(''),
   knit:`<path d="M15 16 L18 19 L21 16 L24 19 L27 16 L30 19 L33 16 M15 24 L18 27 L21 24 L24 27 L27 24 L30 27 L33 24" stroke="${a}" stroke-width="1.8" fill="none"/>`,
   patch:`<rect x="20" y="22" width="9" height="8" fill="${a}" stroke="${K}" stroke-width="1.2" stroke-dasharray="2 1.5" transform="rotate(-8 24 26)"/>`,
   studs:[16,22,28,34].map(x=>`<circle cx="${x}" cy="30" r="2" fill="${a}" stroke="${K}" stroke-width="1"/>`).join(''),
@@ -4567,7 +4584,7 @@ function startWb(){wbEnsure();wbTickets();if(!(S.wbt>0)||S.wb.hp<=0||S.koUntil||
  view='combat';renderTabs();scrollTo(0,0);boom('BOSS DE LA SEMAINE !','#e63946','50%',1);S.log=`🐙 Assaut contre ${esc(S.wb.name)} : 30 secondes !`;save()}
 function endWb(){const dealt=S.wbStart-S.wb.hp;S.wbUntil=0;S.foes=null;foeShown=false;R.setFoes&&R.setFoes([]);S.log=`Fin de l’assaut : ${fmt(dealt)} dégâts infligés au boss de la semaine.`;toast(S.log);renderDefis();save()}
 function renderDefis(){if(!S.power)return;try{renderDefis0()}finally{lockCards([['wbCard','wb'],['tourCard','tournoi'],['wkCard','hebdo']])}}
-function renderDefis0(){newDay();wbEnsure();wbTickets();renderAdvent();renderGal();renderWeek();renderTourCard();renderStory();
+function renderDefis0(){newDay();wbEnsure();wbTickets();renderAdvent();renderGal();renderVal();renderWeek();renderTourCard();renderStory();
  const c=S.chest||{day:1,cr:0,sh:0,got:1},day=((S.streak||1)-1)%7+1;if(c.got==null)c.got=1;
  $('chestCard').innerHTML=`<h2>Coffre du jour</h2><p class="muted" style="margin:2px 0 10px">Un nouveau coffre chaque jour à minuit. Série actuelle : <b>${S.streak||1} jour${(S.streak||1)>1?'s':''}</b>.</p>
   <div class="chmain">${c.got?`<div class="chbox done">📦</div><div><b>Coffre ouvert ✔</b><br><span class="muted">Prochain coffre dans <b data-end="${nextMidnight()}"></b></span></div>`:`<button class="chbox ready" data-chest aria-label="Ouvrir le coffre du jour">🎁</button><div><b>Touche le coffre pour l’ouvrir !</b><br><span class="muted">+${V(c.cr)}${c.gm?' · 💎 '+c.gm:''}${c.sh?' · ✦ 1':''}</span></div>`}</div>
@@ -4743,6 +4760,7 @@ function resolve(a){const ok=Math.random()<a.ch,team=teamOf(a.team),names=team.m
  S.active=S.active.filter(x=>x!==a);const restS=restFor(a.k||1,a.ev,ok);team.forEach(h=>{h.busy=null;h.rest=Date.now()+(!ok&&paOf(h).some(x=>x[2].noRest)?0:restS*1000);h.hp=allyHp(h);h.hist=h.hist||{ok:0,ko:0};h.hist[ok?'ok':'ko']++});
  const gx=Math.round((a.xp||0)*(ok?1:0.2));if(ok)S.cr+=a.cr;team.forEach(h=>heroXp(h,gx));gainXp(gx*0.5);
  const pl=placeOfName(a.name);if(pl){S.crime[pl[2]]=Math.max(0,crimeOf(pl[2])-(ok?35:10))}bump('missions');if(ok)bump('missionsOk');
+ if(ok&&isVal())valFree(team);
  if(a.ev&&ok){dropItem(1);bump('events')}
  if(a.rw&&ok){const k=a.k||1;if(a.rw==='item'){dropItem(k>=4?2:1)||(S.gems=(S.gems||0)+3*k)}else if(a.rw==='ticket'){S.tix=S.tix||{};const t=k>=5?'o':k>=3?'a':'b';S.tix[t]=(S.tix[t]||0)+1}else if(a.rw==='gems')S.gems=(S.gems||0)+4*k}
  if(a.q&&ok){S.qx=S.qx||{};S.qx[a.q]=Math.max(qLv(a.q),(a.ql||0)+1);S.crime[a.q]=Math.max(0,crimeOf(a.q)-15);if(isLib(a.q)){S.crime[a.q]=0;S.shards=(S.shards||0)+5;S.gems=(S.gems||0)+25;S.cr+=a.cr*3;setTimeout(()=>{boom('QUARTIER LIBÉRÉ !','#2bb673','40%',1);sfx('win');toast(`🏙️ <b>${esc(a.q)}</b> est libéré ! ✦ 5 et un gros bonus d’Héroïx.`)},600)}}
@@ -5491,7 +5509,7 @@ const R={};
    o.position.copy(a);sc.add(o);P.push({o,pw,col,a,b,t:0,d:.45,pt:1,f})},k*90+Math.random()*60)})};
  R.hurtAlly=i=>{const a=allies[i];if(a){a.hurt=1;burst(new T.Vector3(a.G.position.x,1.2,a.G.position.z),new T.Color(0x9d4edd),8,2)}};
  R.setFoes=list=>{foes.forEach(f=>{if(f&&f.die==null){dropBar(f);f.die=0;dying.push(f)}});
-  foes=list.map((v,i)=>{if(v.hp<=0)return null;const f=char(v.c,true,v.boss,v.huge?'golem':v.t);if(v.xm&&v.t!=='snow'&&f.parts.head){const hd=f.parts.head,rd=toon(0xd62828),wh=toon(0xffffff);const cn=mk(new T.ConeGeometry(.22,.42,14),rd,hd,0,.33,-.02);cn.rotation.z=-.35;mk(new T.TorusGeometry(.2,.06,8,20),wh,hd,0,.17,-.02).rotation.x=Math.PI/2;mk(new T.SphereGeometry(.07,10,8),wh,hd,.17,.5,-.02)}if(v.gr&&f.parts.head){const hd=f.parts.head,gm=toon(0xffd23f,{emissive:0xb8860b,emissiveIntensity:.3});hd.updateWorldMatrix(true,true);const bb=new T.Box3().setFromObject(hd),ws=hd.getWorldScale(new T.Vector3()),hp=hd.getWorldPosition(new T.Vector3()),top=(bb.max.y-hp.y)/ws.y,rr=Math.max(.12,(bb.max.x-bb.min.x)/2/ws.x*.78),cg=new T.Group();cg.position.set(0,top-.03,0);hd.add(cg);mk(new T.CylinderGeometry(rr,rr*1.04,.12,18,1,true),gm,cg,0,0,0);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;mk(new T.ConeGeometry(.06,.2,4),gm,cg,Math.sin(a)*rr,.15,Math.cos(a)*rr)}mk(new T.SphereGeometry(.045,8,6),toon(0xe63946),cg,0,0,rr+.01)}if(v.huge){f.G.scale.setScalar(1.7);f.bx+=.6;f.G.position.x+=.6}if(v.nem){f.G.scale.multiplyScalar(1.3);const gw=glow(0xff2020,3,.45);gw.position.y=1.3;f.G.add(gw)}place(f,FS[i][0],FS[i][1],-1);f.drop=5+i*1.5;f.bar=mkBar(0xe63946,v.boss||v.huge?1.5:1);return f})};
+  foes=list.map((v,i)=>{if(v.hp<=0)return null;const f=char(v.c,true,v.boss,v.huge?'golem':v.t);if(v.xm&&v.t!=='snow'&&f.parts.head){const hd=f.parts.head,rd=toon(0xd62828),wh=toon(0xffffff);const cn=mk(new T.ConeGeometry(.22,.42,14),rd,hd,0,.33,-.02);cn.rotation.z=-.35;mk(new T.TorusGeometry(.2,.06,8,20),wh,hd,0,.17,-.02).rotation.x=Math.PI/2;mk(new T.SphereGeometry(.07,10,8),wh,hd,.17,.5,-.02)}if(v.vl&&f.parts.head){const hd=f.parts.head;hd.updateWorldMatrix(true,true);const bb=new T.Box3().setFromObject(hd),ws=hd.getWorldScale(new T.Vector3()),hp=hd.getWorldPosition(new T.Vector3()),top=(bb.max.y-hp.y)/ws.y,pk=toon(0xff4f8b,{emissive:0xff2f6b,emissiveIntensity:.5}),hg=new T.Group();hg.position.set(0,top+.18,0);hd.add(hg);mk(new T.SphereGeometry(.07,12,10),pk,hg,-.055,.03,0);mk(new T.SphereGeometry(.07,12,10),pk,hg,.055,.03,0);const cn=mk(new T.ConeGeometry(.098,.15,12),pk,hg,0,-.06,0);cn.rotation.z=Math.PI;for(const sx of[-1,1]){const wg=mk(new T.SphereGeometry(.12,10,8),toon(0xffffff),f.parts.body||hd,sx*.28,.35,-.22);wg.scale.set(.4,1,.25)}}if(v.gr&&f.parts.head){const hd=f.parts.head,gm=toon(0xffd23f,{emissive:0xb8860b,emissiveIntensity:.3});hd.updateWorldMatrix(true,true);const bb=new T.Box3().setFromObject(hd),ws=hd.getWorldScale(new T.Vector3()),hp=hd.getWorldPosition(new T.Vector3()),top=(bb.max.y-hp.y)/ws.y,rr=Math.max(.12,(bb.max.x-bb.min.x)/2/ws.x*.78),cg=new T.Group();cg.position.set(0,top-.03,0);hd.add(cg);mk(new T.CylinderGeometry(rr,rr*1.04,.12,18,1,true),gm,cg,0,0,0);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;mk(new T.ConeGeometry(.06,.2,4),gm,cg,Math.sin(a)*rr,.15,Math.cos(a)*rr)}mk(new T.SphereGeometry(.045,8,6),toon(0xe63946),cg,0,0,rr+.01)}if(v.huge){f.G.scale.setScalar(1.7);f.bx+=.6;f.G.position.x+=.6}if(v.nem){f.G.scale.multiplyScalar(1.3);const gw=glow(0xff2020,3,.45);gw.position.y=1.3;f.G.add(gw)}place(f,FS[i][0],FS[i][1],-1);f.drop=5+i*1.5;f.bar=mkBar(0xe63946,v.boss||v.huge?1.5:1);return f})};
  const dropBar=f=>{if(f&&f.bar){sc.remove(f.bar.g);f.bar=null}};
  R.killFoe=i=>{const f=foes[i];if(f){dropBar(f);f.die=0;dying.push(f);foes[i]=null}};
  R.getFoe=i=>foes[i];R.killMesh=f=>{if(!f||f.die!=null)return;dropBar(f);const i=foes.indexOf(f);if(i>=0)foes[i]=null;f.die=0;dying.push(f)};
