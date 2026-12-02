@@ -89,8 +89,8 @@ h2{font-size:32px}h3{font-size:22px}
 @media(prefers-reduced-motion:reduce){.koov,.kot.shake,.stage.isko .kovig,.burst,.kolines{animation:none}}
 .log{display:none!important}
 #wave[data-rec]::after{content:attr(data-rec);display:block;font:800 11px/1.1 Nunito;letter-spacing:0;opacity:.85;margin-top:2px;text-align:center}
-.cinfo{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:3}.cinfo::-webkit-scrollbar{display:none}
-.cinfo span{flex:none;font:800 13px/1 Nunito;background:#fff;color:#16161c;border:2px solid #16161c;border-radius:99px;padding:5px 10px;white-space:nowrap;box-shadow:2px 2px 0 #16161c}
+.cinfo{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;overflow:hidden;z-index:3}.cinfo::-webkit-scrollbar{display:none}
+.cinfo button{cursor:pointer}.cinfo span,.cinfo button{flex:1 1 calc(50% - 6px);min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center;font:800 13px/1 Nunito;background:#fff;color:#16161c;border:2px solid #16161c;border-radius:99px;padding:5px 10px;white-space:nowrap;box-shadow:2px 2px 0 #16161c}
 .cflash{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:4;max-width:92%;text-align:center;font:900 16px/1.25 Nunito;background:#ffd23f;color:#16161c;border:3px solid #16161c;border-radius:14px;padding:8px 14px;box-shadow:4px 4px 0 #16161c;animation:cfl .35s cubic-bezier(.2,1.4,.4,1)}
 .cflash b{display:block;font:400 22px/1 Bangers,Impact,sans-serif;letter-spacing:1px;color:#e63946}@keyframes cfl{from{transform:translateX(-50%) scale(.4);opacity:0}}
 .cside{position:absolute;right:10px;top:var(--cst,128px);display:flex;flex-direction:column;gap:8px;z-index:3;align-items:flex-end}
@@ -4703,7 +4703,7 @@ function flyGain(i,gc,gx,big){if(view!=='combat')return;const st=$('stage').getB
  for(let k=0;k<no;k++)flyTo('orb'+(big?' v':''),'',[x+rnd(-24,24),y+rnd(-20,20)],xp,120+k*70,k===no-1?()=>bump2(xp):null)}
 function renderSolo(){
  const p=POW[S.power];renderProg();renderPet();noteSets();
- $('wave').dataset.rec='Record : vague '+S.best;$('cInfo').innerHTML=`<div class="qs" style="display:contents"><span>⚔️ ${fmt(dmg())} par coup</span>${BL('vault')?`<span>🪙 Coffre : ${fmt(S.vault||0)}</span>`:''}${S.siege?'<span style="background:#e63946;color:#fff">🏰 Siège en approche !</span>':''}${duosOn().map(d=>`<span style="border-color:${d[3]}">🤝 ${d[2]}</span>`).join('')}${S.nem?`<span style="background:#5a1a1a;color:#fff">😠 ${esc(S.nem.name)} · vague ${S.nem.at}</span>`:''}${petOf()?`<span>${petOf().i} ${esc(petOf().n)}</span>`:''}</div>`;
+ $('wave').dataset.rec='Record : vague '+S.best;$('cInfo').innerHTML=`<div class="qs" style="display:contents"><span>⚔️ ${fmt(dmg())} par coup</span>${BL('vault')?`<button data-vaultgo title="Aller au coffre-fort du QG">🪙 Coffre : ${fmt(S.vault||0)}</button>`:''}${S.siege?'<span style="background:#e63946;color:#fff">🏰 Siège !</span>':''}${S.nem?`<span style="background:#5a1a1a;color:#fff">😠 ${esc(S.nem.name)}</span>`:''}</div>`;
  $('cmbQuick').innerHTML=`<button class="btn upw" data-v="solo">🦸 Améliorer ton héros</button>`;renderCSide();fitStage();
  $('meN').textContent=S.name+' · '+p.n;
  R.setHero&&R.setHero(p.c,lookEq({name:S.name,power:S.power},'me'));R.setPet&&R.setPet(petOf()?S.pet:null);R.setWeather&&R.setWeather(S.wx||'clair');R.setAllies&&R.setAllies(resting().map(h=>({c:POW[h.power].c,lk:lookEq(h,h.id)})));
@@ -5051,6 +5051,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.dslot){S.eqSlot=S.eqSlot===t.dataset.dslot?'all':t.dataset.dslot;const who=S.eqWho==null?'me':S.eqWho;if(eqOf(who)[t.dataset.dslot]){const tx=document.createElement('button');tx.dataset.slot=who+':'+t.dataset.dslot;tx.hidden=true;document.body.appendChild(tx);renderSolo();tx.click();tx.remove();return}renderSolo();document.getElementById('eqCard').scrollIntoView({behavior:'smooth',block:'start'})}
  else if(t.dataset.eqf){S.eqSlot=t.dataset.eqf;renderSolo()}
  else if(t.dataset.chest!=null){openChest()}
+ else if(t.dataset.vaultgo!=null){sfx('click');view='agence';if(unl('tour'))agTab='tour';renderTabs();renderHeroes();scrollTo(0,0);setTimeout(()=>{const v=$('v3d');v&&v.scrollIntoView({behavior:'smooth',block:'center'})},250)}
  else if(t.dataset.spd!=null){if(bonOn('spdU')){toast('⏩ Bonus vitesse ×3 actif encore <b data-end="'+S.spdU+'"></b>');return}const m=spdMax();S.spd=(spdN()%m)+1;sfx('click');save();renderCSide();toast(S.spd>1?'⏩ Combat ×'+S.spd:'▶️ Combat à vitesse normale')}
  else if(t.dataset.evgo){const id=t.dataset.evgo;view='shop';renderTabs();scrollTo(0,0);setTimeout(()=>{const c=$(id);c&&c.scrollIntoView({behavior:'smooth',block:'start'})},120)}
  else if(t.dataset.chestbuy){if(!$('m').hidden)close();openChestH(t.dataset.chestbuy)}
