@@ -4703,7 +4703,7 @@ function flyGain(i,gc,gx,big){if(view!=='combat')return;const st=$('stage').getB
  for(let k=0;k<no;k++)flyTo('orb'+(big?' v':''),'',[x+rnd(-24,24),y+rnd(-20,20)],xp,120+k*70,k===no-1?()=>bump2(xp):null)}
 function renderSolo(){
  const p=POW[S.power];renderProg();renderPet();noteSets();
- $('wave').dataset.rec='Record : vague '+S.best;$('cInfo').innerHTML=`<div class="qs" style="display:contents"><span>⚔️ ${fmt(dmg())} par coup</span>${BL('vault')?`<button data-vaultgo title="Aller au coffre-fort du QG">🪙 Coffre : ${fmt(S.vault||0)}</button>`:''}${S.siege?'<span style="background:#e63946;color:#fff">🏰 Siège !</span>':''}${S.nem?`<span style="background:#5a1a1a;color:#fff">😠 ${esc(S.nem.name)}</span>`:''}</div>`;
+ $('wave').dataset.rec='Record : vague '+S.best;$('cInfo').innerHTML=`<div class="qs" style="display:contents"><span>⚔️ ${fmt(dmg())} par coup</span>${BL('vault')?`<button data-vaultgo title="Aller au coffre-fort du QG">🪙 Coffre : ${fmt(S.vault||0)}</button>`:''}${S.siege?'<span style="background:#e63946;color:#fff">🏰 Siège !</span>':''}${S.nem?`<span style="background:#5a1a1a;color:#fff">😠 Némésis : ${esc(S.nem.name)}</span>`:''}</div>`;
  $('cmbQuick').innerHTML=`<button class="btn upw" data-v="solo">🦸 Améliorer ton héros</button>`;renderCSide();fitStage();
  $('meN').textContent=S.name+' · '+p.n;
  R.setHero&&R.setHero(p.c,lookEq({name:S.name,power:S.power},'me'));R.setPet&&R.setPet(petOf()?S.pet:null);R.setWeather&&R.setWeather(S.wx||'clair');R.setAllies&&R.setAllies(resting().map(h=>({c:POW[h.power].c,lk:lookEq(h,h.id)})));
