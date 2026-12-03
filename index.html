@@ -3501,11 +3501,14 @@ function wxTxt(){const w=WX[S.wx||'clair']||WX.clair,b=Object.entries(w.b);retur
 function rollWx(z){if(R.zoneXm&&R.zoneXm(z))return'neige';if(!unl('meteo'))return'clair';const r=Math.random();return r<.4?'clair':r<.58?'pluie':r<.7?'orage':r<.82?'nuit':isXmas()?'neige':'clair'}
 const PETS=[{k:'chien',n:'Robo-Toutou',i:'🐕',d:'+10 % dégâts',b:{dmg:10},p:5},{k:'tortue',n:'Tortue blindée',i:'🐢',d:'+20 % PV',b:{hp:20},p:5},{k:'hibou',n:'Hibou savant',i:'🦉',d:'+25 % XP',b:{xp:25},p:8},
  {k:'chat',n:'Chat de l’ombre',i:'🐈‍⬛',d:'+15 % énergie ultime',b:{en:15},p:8},{k:'phenix',n:'Mini-Phénix',i:'🔥',d:'+15 % dégâts et +15 % PV',b:{dmg:15,hp:15},p:15},{k:'dragon',n:'Bébé dragon',i:'🐉',d:'+30 % dégâts',b:{dmg:30},p:25}];
-const petOf=()=>PETS.find(x=>x.k===S.pet&&(S.pets||[]).includes(x.k));
+const PET2={lv:50,p:30};const pet2Ok=()=>!!S.petSlot2;
+const petOf=()=>PETS.find(x=>x.k===S.pet&&(S.pets||[]).includes(x.k))||(pet2Ok()?PETS.find(x=>x.k===S.pet2&&(S.pets||[]).includes(x.k)):null);
+const petsOn=()=>[S.pet,pet2Ok()?S.pet2:null].map(k=>PETS.find(x=>k&&x.k===k&&(S.pets||[]).includes(x.k))).filter(Boolean);
+const petB=k=>petsOn().reduce((a,x)=>a+(x.b[k]||0),0);
 const NEMS=['le Rancunier','l’Implacable','le Vengeur','la Revanche','le Tenace'];
 
-function renderPet(){const own=S.pets||[],cur=petOf();{const pc=$('petCard'),sec=$('v-solo');if(pc.nextElementSibling)sec.appendChild(pc)}$('petCard').innerHTML=`<h2>🐾 Compagnon</h2><p class="muted" style="margin:2px 0 10px">Il combat à tes côtés et te donne un bonus. Un seul à la fois. S’achète avec des Éclats cosmiques ✦ (tu en as ${S.shards||0}).</p>
- <div class="pets">${PETS.map(x=>{const has=own.includes(x.k),on=cur&&cur.k===x.k;return`<button class="petb${on?' on':''}" data-pet="${x.k}" ${!has&&(S.shards||0)<x.p?'disabled':''}><span class="pi">${x.i}</span><b>${esc(x.n)}</b><small>${x.d}</small><em>${on?'✔ Avec toi':has?'Prendre':'✦ '+x.p}</em></button>`}).join('')}</div>`}
+function renderPet(){const own=S.pets||[],on2=petsOn().map(x=>x.k),cur=null;{const pc=$('petCard'),sec=$('v-solo');if(pc.nextElementSibling)sec.appendChild(pc)}$('petCard').innerHTML=`<h2>🐾 Compagnon</h2><p class="muted" style="margin:2px 0 10px">Il combat à tes côtés et te donne un bonus. ${pet2Ok()?'Deux compagnons à la fois : leurs bonus s’additionnent.':'Un seul à la fois.'} S’achète avec des Éclats cosmiques ✦ (tu en as ${S.shards||0}).</p>${pet2Ok()?'':`<button class="btn ${(S.lvl||1)>=PET2.lv&&(S.shards||0)>=PET2.p?'':'ghost'}" data-pet2 ${(S.lvl||1)>=PET2.lv&&(S.shards||0)>=PET2.p?'':'disabled'} style="width:100%;margin-bottom:10px">🐾 2e place de compagnon · ✦ ${PET2.p} ${(S.lvl||1)<PET2.lv?`<small>(dès le niveau ${PET2.lv})</small>`:''}</button>`}
+ <div class="pets">${PETS.map(x=>{const has=own.includes(x.k),on=on2.includes(x.k);return`<button class="petb${on?' on':''}" data-pet="${x.k}" ${!has&&(S.shards||0)<x.p?'disabled':''}><span class="pi">${x.i}</span><b>${esc(x.n)}</b><small>${x.d}</small><em>${on?'✔ Avec toi':has?'Prendre':'✦ '+x.p}</em></button>`}).join('')}</div>`}
 
 /* ---------- véhicules, défis de la semaine, tournoi ---------- */
 const VEH=[{k:'moto',n:'Moto de l’agence',i:'🏍️',r:.1,base:2e4},{k:'helico',n:'Hélicoptère',i:'🚁',r:.2,base:4e5},{k:'jet',n:'Super-jet',i:'🛩️',r:.3,base:8e6}];
@@ -4528,7 +4531,7 @@ function setsOf(who){const e=eqOf(who)||{},n={};for(const sl in e){const it=item
 function setLine(who){const a=setsOf(who);return a.length?`<div class="setl">${a.map(({s,n})=>`<span class="setp${n>=2?' on':''}" style="--sc:${s.c}">${s.i} ${s.n} <b>${n}/4</b>${n>=4?' · '+bTxt(s.b4):n>=2?' · '+bTxt(s.b2):' · 2 pièces : '+bTxt(s.b2)}</span>`).join('')}</div>`:''}
 const upCost=it=>Math.ceil(sellVal(it)*(1.5+(it.up||0))),upGain=it=>Math.max(1,Math.round((it.b||it.v)*.15));
 function eqBonus(who){const e=eqOf(who),b={dmg:0,hp:0,en:0};for(const sl in e){const it=itemById(e[sl]);if(!it)continue;
- if(sl==='gants')b.dmg+=it.v;else if(sl==='cape')b.hp+=it.v;else if(sl==='masque'){b.dmg+=it.v/2;b.hp+=it.v/2}else if(sl==='bracelet'){b.dmg+=it.v*.4;b.hp+=it.v*.4;b.en+=it.v*.4}else b.en+=it.v}if(who==='me'){const pt=petOf();if(pt)for(const k in pt.b)if(k in b)b[k]+=pt.b[k]}for(const {s:st,n} of setsOf(who)){const x=n>=4?st.b4:n>=2?st.b2:null;if(x)for(const k in x)b[k]+=x[k]}return b}
+ if(sl==='gants')b.dmg+=it.v;else if(sl==='cape')b.hp+=it.v;else if(sl==='masque'){b.dmg+=it.v/2;b.hp+=it.v/2}else if(sl==='bracelet'){b.dmg+=it.v*.4;b.hp+=it.v*.4;b.en+=it.v*.4}else b.en+=it.v}if(who==='me'){for(const pt of petsOn())for(const k in pt.b)if(k in b)b[k]+=pt.b[k]}for(const {s:st,n} of setsOf(who)){const x=n>=4?st.b4:n>=2?st.b2:null;if(x)for(const k in x)b[k]+=x[k]}return b}
 const holderOf=id=>{if(Object.values(S.eq||{}).includes(id))return'me';const h=S.heroes.find(h=>Object.values(h.eq||{}).includes(id));return h?h.id:null};
 const tired=h=>h.rest&&h.rest>Date.now();
 const allyHp=h=>(1+(paOf(h).reduce((a,x)=>a+(x[2].selfHp||0),0))/100)*aptPv(h)*maxHp()*(0.3+h.lvl*0.05)*RAR[h.r||0].m*STAR(h)*(1+eqBonus(h.id).hp/100);
@@ -4939,7 +4942,7 @@ function renderSolo(){
  $('wave').dataset.rec='Record : vague '+S.best;$('cInfo').innerHTML=`<div class="qs" style="display:contents"><span>⚔️ ${fmt(dmg())} par coup</span>${BL('vault')?`<button data-vaultgo title="Aller au coffre-fort du QG">🪙 Coffre : ${fmt(S.vault||0)}</button>`:''}${S.siege?'<span style="background:#e63946;color:#fff">🏰 Siège !</span>':''}${S.nem?`<span style="background:#5a1a1a;color:#fff">😠 Némésis : ${esc(S.nem.name)}</span>`:''}</div>`;
  $('cmbQuick').innerHTML=`<button class="btn upw" data-v="solo">🦸 Améliorer ton héros</button>`;renderCSide();fitStage();
  $('meN').textContent=S.name+' · '+p.n;
- R.setHero&&R.setHero(p.c,lookEq({name:S.name,power:S.power},'me'));R.setPet&&R.setPet(petOf()?S.pet:null);R.setWeather&&R.setWeather(S.wx||'clair');R.setAllies&&R.setAllies(resting().map(h=>({c:POW[h.power].c,lk:lookEq(h,h.id)})));
+ R.setHero&&R.setHero(p.c,lookEq({name:S.name,power:S.power},'me'));R.setPet&&R.setPet(...(a=>[a[0]&&a[0].k,a[1]&&a[1].k])(petsOn()));R.setWeather&&R.setWeather(S.wx||'clair');R.setAllies&&R.setAllies(resting().map(h=>({c:POW[h.power].c,lk:lookEq(h,h.id)})));
  $('soloInfo').textContent=`${S.mast?`Maîtrise ${S.mast} (+${S.mast*10} %) · `:''}Niveau ${S.lvl} (${fmt(S.xp)} / ${fmt(xpNeed(S.lvl))} XP) · dégâts ${fmt(dmg())} par coup${allyDmg()?` (dont ${fmt(allyDmg())} de tes alliés)`:''} · vie ${fmt(maxHp())} · record vague ${S.best}. Bonus de ton pouvoir : ${p.d} Si tu es mis K.O., ton héros se repose 15 s puis repart 3 vagues en arrière.`;
  const ups=[
   ['atk','Puissance',`Plus de dégâts à chaque coup`],
@@ -5263,7 +5266,9 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.veh){const v=VEH.find(x=>x.k===t.dataset.veh),pr=v&&vehPrice(v);if(!v||(S.veh||[]).includes(v.k)||S.cr<pr)return;S.cr-=pr;S.veh=[...(S.veh||[]),v.k];sfx('win');toast(`${v.i} ${esc(v.n)} au garage : missions −${v.r*100} % !`);renderTour();renderMissions();renderTop();save()}
  else if(t.dataset.wk){S.wk={week:weekId(),on:t.dataset.wk==='on'?1:0,start:S.wave,done:S.wk&&S.wk.week===weekId()?S.wk.done:0};if(S.wk.on)toast(`${wkRule().i} Défi activé : ${wkRule().n} !`);S.me=Math.min(S.me||maxHp(),maxHp());renderDefis();renderSolo();save()}
  else if(t.dataset.tourgo!=null){if(S.tour&&S.tour.day===dayKey())return;runTournament()}
- else if(t.dataset.pet){const x=PETS.find(q=>q.k===t.dataset.pet);if(!x)return;S.pets=S.pets||[];if(!S.pets.includes(x.k)){if((S.shards||0)<x.p)return;S.shards-=x.p;S.pets.push(x.k);toast(`🐾 ${esc(x.n)} rejoint ton équipe !`);sfx('item')}S.pet=S.pet===x.k&&S.pets.includes(x.k)&&petOf()?null:x.k;save();renderSolo();renderTop()}
+ else if(t.dataset.pet){const x=PETS.find(q=>q.k===t.dataset.pet);if(!x)return;S.pets=S.pets||[];if(!S.pets.includes(x.k)){if((S.shards||0)<x.p)return;S.shards-=x.p;S.pets.push(x.k);toast(`🐾 ${esc(x.n)} rejoint ton équipe !`);sfx('item')}const act=petsOn().map(q=>q.k);if(act.includes(x.k)){if(S.pet===x.k)S.pet=null;if(S.pet2===x.k)S.pet2=null}else if(!pet2Ok())S.pet=x.k;else if(!act.includes(S.pet)||!S.pet)S.pet=x.k;else if(!S.pet2||!act.includes(S.pet2))S.pet2=x.k;else{S.pet=S.pet2;S.pet2=x.k}
+  if(!S.pet&&S.pet2){S.pet=S.pet2;S.pet2=null}save();renderSolo();renderTop()}
+ else if(t.dataset.pet2!=null){if(pet2Ok()||(S.lvl||1)<PET2.lv||(S.shards||0)<PET2.p)return;S.shards-=PET2.p;S.petSlot2=1;toast('🐾 2e place de compagnon débloquée : deux compagnons à tes côtés !');sfx('item');save();renderSolo();renderTop()}
  else if(t.dataset.stats){statsModal(t.dataset.stats)}
  else if(t.dataset.savemodal!=null)saveModal();
  else if(t.dataset.lkedit!=null){lkDraft=null;lookEditor()}
@@ -5843,8 +5848,8 @@ const R={};
    for(let i=0;i<a.length;i+=st){a[i+1]-=sp*dt;if(sn)a[i]+=Math.sin(t+i)*.004;else a[i+4]-=sp*dt;if(a[i+1]<0){const y=16+Math.random()*2;if(sn)a[i+1]=y;else{a[i+1]=y;a[i+4]=y-.55}}}wxP.geometry.attributes.position.needsUpdate=true}
   if(wxK==='orage'){wxT-=dt;if(wxT<=0){wxT=3+Math.random()*5;const fl=new T.PointLight(0xdfe8ff,7,80);fl.position.set((Math.random()-.5)*20,14,-8);sc.add(fl);Q.push({o:fl,life:.35,t:0,light:1});setTimeout(()=>sfx('bam'),300)}}}
  // ---- compagnon ----
- let pet=null,petK=null;
- R.setPet=k=>{if(k===petK)return;petK=k;if(pet){sc.remove(pet);pet.traverse(o=>{o.geometry&&o.geometry.dispose()});pet=null}if(!k)return;
+ function petSlot(OX,OZ){let pet=null,petK=null;
+ const set=k=>{if(k===petK)return;petK=k;if(pet){sc.remove(pet);pet.traverse(o=>{o.geometry&&o.geometry.dispose()});pet=null}if(!k)return;
   const g=new T.Group(),m=(geo,c,x,y,z,o)=>{const me=new T.Mesh(geo,toon(c,o));me.position.set(x,y,z);me.castShadow=true;g.add(me);return me},K=0x16161c;
   if(k==='chien'){m(new T.BoxGeometry(.5,.32,.3),0x9aa3b0,0,.4,0);m(new T.BoxGeometry(.28,.26,.26),0xb8c0cc,.3,.62,0);m(new T.SphereGeometry(.04,8,6),0xff2020,.45,.66,.07,{emissive:0xff2020});m(new T.SphereGeometry(.04,8,6),0xff2020,.45,.66,-.07,{emissive:0xff2020});for(const [x,z] of [[-.18,-.1],[-.18,.1],[.18,-.1],[.18,.1]])m(new T.CylinderGeometry(.04,.04,.26,6),0x5c6470,x,.13,z);m(new T.CylinderGeometry(.02,.02,.25,6),0x5c6470,-.3,.62,0).rotation.z=.8;m(new T.SphereGeometry(.035,8,6),0xffd23f,-.39,.71,0,{emissive:0xffd23f})}
   if(k==='tortue'){const sh=m(new T.SphereGeometry(.34,16,10,0,Math.PI*2,0,Math.PI/2),0x2f7a2a,0,.12,0);sh.scale.set(1.2,.9,1);m(new T.CylinderGeometry(.4,.4,.06,16),0xd9b98a,0,.12,0);m(new T.SphereGeometry(.13,12,10),0x8bd450,.46,.24,0);for(const [x,z] of [[-.25,-.22],[-.25,.22],[.25,-.22],[.25,.22]])m(new T.SphereGeometry(.08,8,6),0x8bd450,x,.08,z)}
@@ -5854,8 +5859,10 @@ const R={};
    for(const z of[-1,1]){const w=m(new T.ConeGeometry(.16,.4,4),k==='phenix'?0xffd23f:0x8bd450,-.02,.5,z*.22,o);w.rotation.x=z*1.2;w.scale.z=.3;m(new T.SphereGeometry(.025,6,6),K,.36,.6,z*.05)}
    m(new T.ConeGeometry(.08,.32,6),k==='phenix'?0xffd23f:0x2f7a2a,-.32,.42,0,o).rotation.z=1.6;if(k==='dragon')for(const z of[-.05,.05])m(new T.ConeGeometry(.025,.1,6),0xffffff,.24,.7,z);if(k==='phenix'){const gw=glow(0xff7b00,1.4,.5);gw.position.y=.45;g.add(gw)}}
   g.userData.fly=k==='phenix'||k==='dragon'||k==='hibou';g.userData.k=k;pet=g;sc.add(g)};
- function petTick(t){if(!pet||!hero)return;const fl=pet.userData.fly,hx=hero.G.position.x-.95,hz=hero.G.position.z+.75;
+ function petTick(t){if(!pet||!hero)return;const fl=pet.userData.fly,hx=hero.G.position.x+OX,hz=hero.G.position.z+OZ;
   pet.position.x+=(hx-pet.position.x)*.12;pet.position.z+=(hz-pet.position.z)*.12;pet.position.y=fl?1.7+Math.sin(t*3)*.18:Math.abs(Math.sin(t*5))*.12;pet.rotation.y=fl?Math.sin(t*1.5)*.3:0;pet.visible=!hero.ko}
+ return{set,tick:petTick}}
+ const PS=[petSlot(-.95,.75),petSlot(-.3,1.3)];R.setPet=(k,k2)=>{PS[0].set(k||null);PS[1].set(k2||null)};function petTick(t){PS.forEach(p=>p.tick(t))}
  R.ultimate=pw=>{sfx('boom');const col=hexN(POW[pw].c);shake=.7;
   const fl=new T.PointLight(POW[pw].c,6,30);fl.position.set(0,6,3);sc.add(fl);Q.push({o:fl,life:.9,t:0,light:1});
   if(hero){hero.atk=1;burst(new T.Vector3(hero.G.position.x,1.6,.3),col,24,4)}
@@ -6035,7 +6042,7 @@ function fight(dt){
   resting().forEach((h,i)=>setTimeout(()=>R.attack&&R.attack('ally'+i,h.power,vi),100*(i+1)));
   {const dl=duosOn();if(dl.length){S.duoC=(S.duoC||0)+1;if(S.duoC>=6){S.duoC=0;const du=dl[Math.floor(Math.random()*dl.length)];let tot=0;for(const f of alive()){const x=hitOn(f,2.5);f.hp-=x;tot+=x}
    S.st=S.st||{};S.st.duos=(S.st.duos||0)+1;bump('duos');setTimeout(()=>{boom(du[2].toUpperCase()+' !',du[3],'42%',1);pop('-'+fmt(tot)+' 🤝',true);sfx('boom');R.duo&&R.duo(du[0],du[1],du[3])},450);S.log=`🤝 Attaque en duo : ${du[2]} !`}}}
-  S.foes.forEach((f,i)=>{if(f.hp>0||f.dead)return;f.dead=1;{const e=Math.round(foeEn(f)*(1+(X.en||0)/100));S.en=Math.min(100,(S.en||0)+e);if(X.expl)alive().forEach(o=>{if(o!==f)o.hp-=f.max*X.expl/100});setTimeout(()=>pop('+'+e+' % ⚡',false),500)}bump('kills');sfx('coin');if(f.gr)galFeve();if(f.boss)bump('bosses');S.album=S.album||{};S.album[f.name]=(S.album[f.name]||0)+1;const gx=f.xp*(has('lumiere')?1.5:1)*(1+((petOf()||{b:{}}).b.xp||0)/100)*(f.nem?5:1)*(wkOn('rapide')?2:1)*(1+(X.xp||0)/100);
+  S.foes.forEach((f,i)=>{if(f.hp>0||f.dead)return;f.dead=1;{const e=Math.round(foeEn(f)*(1+(X.en||0)/100));S.en=Math.min(100,(S.en||0)+e);if(X.expl)alive().forEach(o=>{if(o!==f)o.hp-=f.max*X.expl/100});setTimeout(()=>pop('+'+e+' % ⚡',false),500)}bump('kills');sfx('coin');if(f.gr)galFeve();if(f.boss)bump('bosses');S.album=S.album||{};S.album[f.name]=(S.album[f.name]||0)+1;const gx=f.xp*(has('lumiere')?1.5:1)*(1+petB('xp')/100)*(f.nem?5:1)*(wkOn('rapide')?2:1)*(1+(X.xp||0)/100);
    const gc=f.cr*crMul()*(1+(X.cr||0)/100)*(f.boss&&X.nova?3:1);S.cr+=gc;bump('cr',gc);if(f.nem)bump('nem');S.log=`${f.boss?'BOSS ':''}${esc(f.name)} vaincu ! +${V(gc)} ${XP(gx)}`;if(f.nem){S.cr+=gc*9;dropItem(2);S.nemWins=(S.nemWins||0)+1;S.nem=null;setTimeout(()=>boom('NÉMÉSIS VAINCUE !','#e63946','40%',1),400);S.log=`😤 ${esc(f.name)} est enfin vaincu(e) ! Grosse récompense.`}
    let it0=null;if(!f.nem&&Math.random()<(f.boss?0.4:0.03)*dropMul())it0=dropItem(f.boss?1:0);gainXp(gx);flyGain(i,gc,gx,f.boss);if(f.boss)setTimeout(()=>flashMsg(`<b>Boss vaincu !</b>+${fmt(gc)} Héroïx · +${fmt(gx)} XP${it0?' · 🎒 un objet':''}${(S.shards!=null&&f.ch&&!(S.stDone||{})[f.ch])?'':''}`,4500),350);resting().forEach(h=>heroXp(h,f.xp*0.25));
    const fm=R.getFoe&&R.getFoe(i);setTimeout(()=>R.killMesh&&R.killMesh(fm),330);if(f.boss){boom('VICTOIRE !','#2bb673','50%',1);setTimeout(()=>sfx('win'),300)}if(f.ch&&!(S.stDone||{})[f.ch]){S.stDone=S.stDone||{};S.stDone[f.ch]=1;const ch=STORY.find(c=>c.w===f.ch);S.shards=(S.shards||0)+ch.rw;S.gems=(S.gems||0)+10;save();whenFree(()=>storyModal(ch,'out'),1400)}});
