@@ -261,7 +261,22 @@ button.slot{font:inherit;color:var(--ink);cursor:pointer;text-align:left}button.
 @media(prefers-reduced-motion:no-preference){.prog i::before{animation:stripes2 1.1s linear infinite}}@keyframes stripes2{to{background-position:17px 0}}
 .mis{border:2.5px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);margin-bottom:12px}
 .modal .card.miscard{padding:0;border:0;box-shadow:none;background:transparent}.modal .card.miscard .mis{margin:0;box-shadow:5px 5px 0 var(--line)}
-.map{border:3px solid var(--line);border-radius:12px;overflow:hidden;background:#e7dfcf}.map svg{display:block;width:100%;height:auto}.map svg.coin{display:inline-block;width:1.15em;height:1.15em}
+.map{border:3px solid var(--line);border-radius:12px;overflow:hidden;background:#e7dfcf}
+.villefs{position:fixed;left:0;right:0;top:var(--vtop,120px);bottom:var(--vbot,84px);z-index:2;background:#cfe3c4}
+.vfs{overflow:hidden}.villefs .m3hud{bottom:58px}#villeFs .m3zoom{bottom:58px}
+#villeFs #map{position:absolute!important;inset:0;border:0;border-radius:0;height:auto}
+.vpills.low{top:80px}.vpills{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:4}
+.vpills button{min-height:42px;border-radius:99px;border:2.5px solid #16161c;background:#fff;box-shadow:3px 3px 0 #16161c;font:900 15px/1 Nunito;color:#16161c;padding:0 12px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.vpills .ring{background:#e63946;color:#fff;animation:ring 1.2s ease-in-out infinite}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-9deg)}20%,40%{transform:rotate(9deg)}}
+.msheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:3px solid #16161c;border-radius:18px 18px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:46px;transition:max-height .3s ease}
+.msheet.open{max-height:72%}
+.mshandle{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 12px 8px;font:900 15px/1.1 Nunito;color:var(--ink);text-align:center}
+.mshandle i{display:block;width:44px;height:5px;border-radius:9px;background:#16161c;opacity:.35}
+.mshandle:focus-visible{outline:3px solid #2a6fdb;outline-offset:-3px}
+.msbody{overflow-y:auto;padding:0 14px 16px;-webkit-overflow-scrolling:touch}
+.mshelp{margin-top:12px;font-size:14px;color:var(--soft)}.mshelp summary{cursor:pointer;font-weight:800;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.vpills .ring{animation:none}.msheet{transition:none}}.map svg{display:block;width:100%;height:auto}.map svg.coin{display:inline-block;width:1.15em;height:1.15em}
 .map .pin{cursor:pointer}.map .pin:focus-visible{outline:none}.map .pin:focus-visible path,.map .pin:hover path{stroke-width:4}
 .map .pt{font:400 17px Bangers,sans-serif;fill:#fff;stroke:#16161c;stroke-width:.8}.map .pl{font:800 12px Nunito,sans-serif;fill:#16161c;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .map .pulse{pointer-events:none;animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -688,14 +703,19 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
  </section>
 
  <section id="v-missions" hidden>
-  <div class="card mapcard"><h2>Carte de la ville</h2><p class="muted" style="margin:2px 0 10px">Les alertes « ! » clignotent là où on a besoin de toi. Touche-en une pour lancer une mission. Chaque mission réussie fait baisser la criminalité du quartier : un quartier sécurisé 🛡 te rapporte des Héroïx en continu. Le crime remonte avec le temps. Les événements ★ violets ne durent que 4 minutes.</p><div class="map" id="map"></div><div id="mapLeg"></div></div>
-  <div class="card">
-   <h2>Missions</h2>
-   <p class="muted">Chaque mission demande une puissance 💪. Additionne celle de tes héros : si tu l’atteins, la réussite est garantie à 100 %. En dessous, tes chances chutent vite (90 % de la puissance ≈ 81 %, la moitié ≈ 25 %), plus +5 % par pouvoir différent dans l’équipe. Chaque héros envoyé gagne l’XP de la mission.</p>
-   <div class="legend"><span style="background:#2bb673">Facile · 1 héros</span><span style="background:#f2b705">Sérieuse · 2</span><span style="background:#ff7a1a">Difficile · 3</span><span style="background:#e63946">Extrême · 4</span><span style="background:#8e44ad">Légendaire · 5</span></div>
-   <div id="missions"></div>
+  <div class="villefs" id="villeFs">
+   <div class="map" id="map"></div>
+   <div class="vpills" id="vPills"></div>
+   <div class="msheet" id="mSheet">
+    <button class="mshandle" id="mHandle" aria-expanded="false" aria-controls="msBody"><i></i><span id="mHandleTxt">Missions</span></button>
+    <div class="msbody" id="msBody">
+     <div id="missions"></div>
+     <div id="mapLeg"></div>
+     <details class="mshelp"><summary>Comment ça marche ?</summary><p>Les alertes « ! » clignotent là où on a besoin de toi. Touche-en une pour lancer une mission. Chaque mission réussie fait baisser la criminalité du quartier : un quartier sécurisé 🛡 te rapporte des Héroïx en continu. Le crime remonte avec le temps. Les événements ★ violets ne durent que 4 minutes.</p><p>Chaque mission demande une puissance 💪. Additionne celle de tes héros : si tu l’atteins, la réussite est garantie à 100 %. En dessous, tes chances chutent vite (90 % de la puissance ≈ 81 %, la moitié ≈ 25 %), plus +5 % par pouvoir différent dans l’équipe. Chaque héros envoyé gagne l’XP de la mission.</p><div class="legend"><span style="background:#2bb673">Facile · 1 héros</span><span style="background:#f2b705">Sérieuse · 2</span><span style="background:#ff7a1a">Difficile · 3</span><span style="background:#e63946">Extrême · 4</span><span style="background:#8e44ad">Légendaire · 5</span></div></details>
+     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="reset">Recommencer la partie</button></div>
+    </div>
+   </div>
   </div>
-  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="reset">Recommencer la partie</button></div>
  </section>
 
  <section id="v-equip" hidden>
@@ -3960,7 +3980,7 @@ function maybeCall(){if(!S.heroes.length||!unl('missions'))return;const now=Date
  if(!S.nextCall)S.nextCall=now+rnd(4,8)*60000;
  if(now>=S.nextCall){S.nextCall=now+rnd(4,9)*60000;if(S.calls.length<3){S.calls.push(makeCall());sfx('boss');toast('📞 <b>Appel d’urgence !</b> Quelqu’un a besoin de tes héros (onglet Ville).');if(view==='missions')renderMissions()}}}
 function callsHtml(){const now=Date.now(),cs=(S.calls||[]).filter(c=>c.exp>now);
- return`<div class="calls"><h3>📞 Appels d’urgence</h3>${cs.length?cs.map(c=>`<div class="call"><div class="chd"><span class="ring">☎️</span><div><b>${esc(c.who)}</b><small>« ${esc(c.say)} » · raccroche dans <span data-end="${c.exp}"></span></small></div></div>
+ return`<div class="calls" id="callsBox"><h3>📞 Appels d’urgence</h3>${cs.length?cs.map(c=>`<div class="call"><div class="chd"><span class="ring">☎️</span><div><b>${esc(c.who)}</b><small>« ${esc(c.say)} » · raccroche dans <span data-end="${c.exp}"></span></small></div></div>
   <div class="copts">${c.o.map((m,i)=>{const r=rwOf(m.rw),ti=m.k-1;return`<button class="copt" style="--tc:${TCOL[ti]}" data-take="${c.id}:${i}"><b>${esc(m.name)}</b><span class="chip tier">${TIER[ti]} · 💪 ${fmt(m.d)}</span><small>👥 ${m.k} héros · ⏱ ${dur(m.t)} · ${r.i} ${r.n}</small></button>`}).join('')}</div></div>`).join('')
   :`<p class="muted" style="margin:4px 0 0">Le téléphone est calme… prochain appel dans <b data-end="${S.nextCall||now}"></b>.</p>`}</div>`}
 /* ---------- libérer les quartiers : 10 opérations de plus en plus dures ---------- */
@@ -4157,12 +4177,12 @@ const CITY=(()=>{let zoomV=1.45,panX=0,panZ=0,pan0=null,pts=new Map(),pinch0=nul
   const zb=document.createElement('div');zb.className='m3zoom';zb.innerHTML='<button data-mzoom="-1" aria-label="Zoomer">＋</button><button data-mzoom="1" aria-label="Dézoomer">−</button>';ov.appendChild(zb);
   zb.addEventListener('click',e=>{const b=e.target.closest('[data-mzoom]');if(!b||zoneD)return;e.stopPropagation();zoomV=Math.max(.7,Math.min(1.7,zoomV*(+b.dataset.mzoom>0?1.15:.87)))});
   new ResizeObserver(resize).observe(map);resize();ok=true;loop(0);return true}
- function resize(){if(!rd)return;const w=$('map').clientWidth||600,h=Math.round(w*(zoneD?(w<520?1.4:.8):(w<520?.95:.62)));rd.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();ov.style.height=h+'px'}
+ function resize(){if(!rd)return;const w=$('map').clientWidth||600,fh=$('map').clientHeight,h=fh>200?fh:Math.round(w*(zoneD?(w<520?1.4:.8):(w<520?.95:.62)));rd.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();ov.style.height=h+'px'}
  const pinPos=[];
  function setPins(html,pos){pinsEl.innerHTML=html;pinPos.length=0;pos.forEach(p=>pinPos.push(p))}
  function loop(now){raf=requestAnimationFrame(loop);if($('v-missions').hidden)return;const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
   yaw=0;const sway=0;const R=w=>w<520;const narrow=($('map').clientWidth||600)<520;
-  const a=yaw+sway,hh=Math.atan(Math.tan(18*Math.PI/180)*cam.aspect),D=(narrow?15.5:18)*zoomV/Math.tan(hh),pit=narrow?1.12:.92;cam.position.set(Math.sin(a)*D*Math.cos(pit)+panX,D*Math.sin(pit),Math.cos(a)*D*Math.cos(pit)+panZ);cam.lookAt(1.6+panX,0,(narrow?0:.6)+panZ);
+  const a=yaw+sway,hh=Math.atan(Math.tan(18*Math.PI/180)*Math.max(cam.aspect,narrow?.95:1.5)),D=(narrow?15.5:18)*zoomV/Math.tan(hh),pit=narrow?1.12:.92;cam.position.set(Math.sin(a)*D*Math.cos(pit)+panX,D*Math.sin(pit),Math.cos(a)*D*Math.cos(pit)+panZ);cam.lookAt(1.6+panX,0,(narrow?0:.6)+panZ);
   if(fly){if(fly.done&&fly.hold&&!zoneD&&fly.dir===1){fly.dir=-1;fly.t0=now}
    const k=Math.min(1,(now-fly.t0)/900),e0=k*k*(3-2*k),e=fly.dir===-1?1-e0:e0,[qx,qz]=fly.p,o=fly.off||[1.8,fly.h+1.2,3],tgt=new T.Vector3(qx+o[0],o[1],qz+o[2]);const lk0=fly.from?new T.Vector3(fly.from.p[0],0,fly.from.p[1]+.4):new T.Vector3(1.6+panX,0,(narrow?0:.6)+panZ);if(fly.from)cam.position.set(fly.from.p[0]+fly.from.off[0],fly.from.off[1],fly.from.p[1]+fly.from.off[2]);cam.position.lerp(tgt,e);const lk=lk0.lerp(new T.Vector3(qx,fly.off?0:fly.h*.5,qz+(fly.off?.4:0)),e);cam.lookAt(lk);
    if(fly.dir===1&&k>=1&&!fly.done){fly.done=1;fly.from=null;fly.cb&&fly.cb()}if(fly.dir===-1&&k>=1)fly=null}
@@ -4181,8 +4201,8 @@ const CITY=(()=>{let zoomV=1.45,panX=0,panZ=0,pan0=null,pts=new Map(),pinch0=nul
   setPins(items.join(''),pos);return true}
  function goQG(cb){fly={t0:performance.now(),cb,p:W(372,300),h:2.2,dir:1};setTimeout(()=>{fly=null},2600)}
  const narrowW=()=>($('map').clientWidth||600)<520;
- function goDist(d){const p=Object.values(PLACE).find(q=>q[2]===d);if(!p)return;const from=zoneD&&fly&&fly.done?{p:fly.p,off:fly.off}:null;if(from&&zg){root.remove(zg);zg=null}zoneD=d;resize();pinsEl.innerHTML='';pinPos.length=0;hud.hidden=true;fly={t0:performance.now(),cb:()=>{buildZone(d);update()},p:W(p[0],p[1]),off:narrowW()?[0,12.5,7.4]:[0,8.5,6.4],dir:1,hold:1,from}}
- function leaveZone(){if(zg){root.remove(zg);zg=null}zoneD=null;resize();update()}
+ function goDist(d){const p=Object.values(PLACE).find(q=>q[2]===d);if(!p)return;const from=zoneD&&fly&&fly.done?{p:fly.p,off:fly.off}:null;if(from&&zg){root.remove(zg);zg=null}zoneD=d;resize();setTimeout(()=>window.renderVillePills&&renderVillePills(),0);pinsEl.innerHTML='';pinPos.length=0;hud.hidden=true;fly={t0:performance.now(),cb:()=>{buildZone(d);update()},p:W(p[0],p[1]),off:narrowW()?[0,12.5,7.4]:[0,8.5,6.4],dir:1,hold:1,from}}
+ function leaveZone(){if(zg){root.remove(zg);zg=null}zoneD=null;resize();setTimeout(()=>window.renderVillePills&&renderVillePills(),0);update()}
  const opSpot=(d,i)=>{const p=Object.values(PLACE).find(q=>q[2]===d),[x,z]=W(p[0],p[1]),a=-2.6+i*0.58,r=(2.15+(i%2)*.45)*(d==='Port'||d==='Docks'?.66:1);return[x+Math.cos(a)*r*.95,z+Math.sin(a)*r*.85+.2]};
  function buildZone(d){if(zg)root.remove(zg);zg=new T.Group();root.add(zg);const L=qLv(d);
   for(let i=0;i<10;i++){const [x,z]=opSpot(d,i);const pad=new T.Mesh(new T.CylinderGeometry(.26,.28,.06,16),M(i<L?0x2bb673:i===L?0xe63946:0x8a8a96));pad.position.set(x,.04,z);zg.add(pad);
@@ -4911,13 +4931,24 @@ function advise(m){const taken=new Set(Object.entries(sel).filter(([k])=>k!=m.id
   if(ok.length){ok.sort((a,b)=>power(a)-power(b));return{team:ok[0],full:true}}}
  let best=[],bc=-1;for(let k=1;k<=Math.min(5,pool.length);k++)for(const t of combos(pool,k)){const c=chance(t,m);if(c>bc+1e-9||(Math.abs(c-bc)<1e-9&&t.length<best.length)){bc=c;best=t}}
  return{team:best,full:false}}
+
+/* ---------- Ville en plein écran : panneau du bas et pastilles ---------- */
+function layoutVille(){const fs=$('villeFs');if(!fs||view!=='missions')return;const bar=document.querySelector('.bar'),nav=document.querySelector('nav.tabs');
+ fs.style.setProperty('--vtop',Math.max(0,bar?bar.getBoundingClientRect().bottom:0)+'px');fs.style.setProperty('--vbot',(nav?nav.offsetHeight:0)+'px')}
+window.addEventListener('resize',layoutVille);
+function sheetOpen(on,target){const s=$('mSheet');if(!s)return;s.classList.toggle('open',on);$('mHandle').setAttribute('aria-expanded',on);
+ if(on&&target)setTimeout(()=>{const el=$(target)||document.querySelector(target);el&&el.scrollIntoView({behavior:'smooth',block:'start'})},320)}
+function renderVillePills(){const now=Date.now(),nm=S.missions.length,na=(S.active||[]).length,nc=(S.calls||[]).filter(c=>c.exp>now).length;
+ const pl=(n,a,b)=>n+' '+(n>1?b:a);
+ const t=$('mHandleTxt');if(t)t.innerHTML=[nm?'🚨 '+pl(nm,'alerte','alertes'):'',na?'🚀 '+na+' en cours':'',nc?'📞 '+pl(nc,'appel','appels'):''].filter(Boolean).join(' · ')||'Aucune mission pour l’instant';
+ const el=$('vPills');if(el)el.classList.toggle('low',!!(window.CITY&&CITY.zone));if(el)el.innerHTML=(nc?`<button class="ring" data-vgo="#callsBox" aria-label="${pl(nc,'appel','appels')} d’urgence">☎️ ${nc}</button>`:'')+(na?`<button data-vgo="#misEnCours" aria-label="${na} mission${na>1?'s':''} en cours">🚀 ${na}</button>`:'')}
 function renderMissions(){
  S.missions=S.missions.filter(m=>m.k);
  maybeCall();
  S.active=S.active||[];
  const chosen=new Set(Object.values(sel).flat());
  const free=S.heroes.filter(avail),zzz=S.heroes.filter(h=>!h.busy&&tired(h));
- let out=callsHtml()+(S.active.length?'<h3 style="margin-top:14px">En cours</h3>':'')+S.active.map(a=>{const done=Date.now()>=a.end,pct=Math.min(100,(1-(a.end-Date.now())/(a.t*1000))*100),team=teamOf(a.team);
+ let out=callsHtml()+(S.active.length?'<h3 id="misEnCours" style="margin-top:14px">En cours</h3>':'')+S.active.map(a=>{const done=Date.now()>=a.end,pct=Math.min(100,(1-(a.end-Date.now())/(a.t*1000))*100),team=teamOf(a.team);
   return`<div class="mis" id="mis-${a.id}"><h3>${esc(a.name)}</h3><div class="chips">${team.map(h=>`<span class="chip" style="border-color:${POW[h.power].c}">${esc(h.name)}</span>`).join('')}<span class="chip">${Math.round(a.ch*100)} % de réussite</span></div>
   ${misScene(a,team,done)}${done?`<div class="meta">Mission terminée, résultat en cours…</div>`:`<div class="meta">Retour dans <span data-end="${a.end}"></span></div><div class="prog"><i data-pend="${a.end}" data-t="${a.t}" style="width:${pct}%"></i></div>`}</div>`}).join('');
  const cardOf=m=>{const ids=sel[m.id]||[],team=teamOf(ids),ch=chance(team,m),cb=combo(team);
@@ -4934,7 +4965,7 @@ function renderMissions(){
  if(openMid){const m=S.missions.find(x=>x.id===openMid);if(m&&!$('m').hidden){$('mc').innerHTML=cardOf(m)}else openMid=null}
  R.cardOf=cardOf;
  const rep=(S.reports||[]).slice(0,3);
- $('missions').innerHTML=out;renderMap();tickTimers();renderTop();
+ $('missions').innerHTML=out;renderMap();renderVillePills();tickTimers();renderTop();
 }
 function fitStage(){const st=$('stage');if(!st||view!=='combat')return;const bar=document.querySelector('.bar'),nav=document.querySelector('nav.tabs'),q=$('cmbQuick');
  const h=window.innerHeight-(bar?bar.offsetHeight:0)-(nav?nav.offsetHeight:0)-(q?q.offsetHeight:0)-44;st.style.height=Math.max(300,h)+'px'}
@@ -4956,6 +4987,7 @@ function renderTabs(){
  if(view==='defis')try{renderSolo()}catch(e){}
  if(view==='combat')try{renderDefis()}catch(e){}
  for(const v of['combat','solo','agence','missions','shop','defis','equip']){const el=$('v-'+v),was=el.hidden;el.hidden=v!==view;if(was&&!el.hidden)enterAnim(el)}
+ document.body.classList.toggle('vfs',view==='missions');requestAnimationFrame(layoutVille);
  requestAnimationFrame(fitStage);requestAnimationFrame(()=>window.decorateCards&&decorateCards());
 }
 function renderAll(){renderTabs();renderSolo();renderHeroes();renderMissions();renderDefis()}
@@ -5051,6 +5083,8 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.dslot){S.eqSlot=S.eqSlot===t.dataset.dslot?'all':t.dataset.dslot;const who=S.eqWho==null?'me':S.eqWho;if(eqOf(who)[t.dataset.dslot]){const tx=document.createElement('button');tx.dataset.slot=who+':'+t.dataset.dslot;tx.hidden=true;document.body.appendChild(tx);renderSolo();tx.click();tx.remove();return}renderSolo();document.getElementById('eqCard').scrollIntoView({behavior:'smooth',block:'start'})}
  else if(t.dataset.eqf){S.eqSlot=t.dataset.eqf;renderSolo()}
  else if(t.dataset.chest!=null){openChest()}
+ else if(t.id==='mHandle'){sheetOpen(!$('mSheet').classList.contains('open'))}
+ else if(t.dataset.vgo){sheetOpen(true,t.dataset.vgo)}
  else if(t.dataset.vaultgo!=null){sfx('click');view='agence';if(unl('tour'))agTab='tour';renderTabs();renderHeroes();scrollTo(0,0);setTimeout(()=>{const v=$('v3d');v&&v.scrollIntoView({behavior:'smooth',block:'center'})},250)}
  else if(t.dataset.spd!=null){if(bonOn('spdU')){toast('⏩ Bonus vitesse ×3 actif encore <b data-end="'+S.spdU+'"></b>');return}const m=spdMax();S.spd=(spdN()%m)+1;sfx('click');save();renderCSide();toast(S.spd>1?'⏩ Combat ×'+S.spd:'▶️ Combat à vitesse normale')}
  else if(t.dataset.evgo){const id=t.dataset.evgo;view='shop';renderTabs();scrollTo(0,0);setTimeout(()=>{const c=$(id);c&&c.scrollIntoView({behavior:'smooth',block:'start'})},120)}
