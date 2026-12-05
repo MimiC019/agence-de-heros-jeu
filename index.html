@@ -495,6 +495,7 @@ nav.tabs button:disabled{opacity:.45;filter:grayscale(.7)}
 @media(max-width:480px){.grptabs button{font-size:12.5px;padding:7px 8px}}
 .dsum{text-align:center;margin:12px 0 4px}.eqfilt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.dragghost{position:fixed;z-index:500;pointer-events:none;transform:translate(-50%,-50%) scale(1.05) rotate(-4deg);opacity:.92;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 #v-equip .inv .item{touch-action:none}
+.menl{display:flex;flex-wrap:wrap;gap:6px}.menl span{font-size:12px;font-weight:800;border:2px solid #16161c;border-radius:99px;padding:3px 9px;background:#eee8dc;color:#16161c}.menl span.ok{background:#ffe0ef;border-color:#e0389c}
 .item.gad{background:color-mix(in srgb,var(--rc) 20%,var(--panel));animation:none;overflow:hidden}
 .item.gad::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--rc) 55%,transparent);-webkit-mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M0 12 H18 L26 20 H44'/%3E%3Cpath d='M60 40 H40 L32 48 H14'/%3E%3Cpath d='M44 0 V8 L52 16 V30'/%3E%3C/g%3E%3Cg fill='black'%3E%3Ccircle cx='44' cy='20' r='2.6'/%3E%3Ccircle cx='14' cy='48' r='2.6'/%3E%3Ccircle cx='52' cy='30' r='2.6'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px 56px repeat;mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M0 12 H18 L26 20 H44'/%3E%3Cpath d='M60 40 H40 L32 48 H14'/%3E%3Cpath d='M44 0 V8 L52 16 V30'/%3E%3C/g%3E%3Cg fill='black'%3E%3Ccircle cx='44' cy='20' r='2.6'/%3E%3Ccircle cx='14' cy='48' r='2.6'/%3E%3Ccircle cx='52' cy='30' r='2.6'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px 56px repeat;opacity:.5;pointer-events:none;z-index:0}
 .item.gad>span,.item.gad>em,.item.gad>b,.item.gad>small{position:relative;z-index:1}
@@ -744,6 +745,7 @@ input[type=text]{font:16px Nunito;width:100%;min-height:44px;border:2.5px solid 
   <div class="card" id="valCard" hidden></div>
   <div class="card" id="robCard" hidden></div>
   <div class="card" id="eggCard" hidden></div>
+  <div class="card" id="menCard" hidden></div>
   <div class="card" id="shopHeroes"></div>
   <div class="card" id="shopChests"></div>
   <div class="card" id="shopBonus"></div>
@@ -3458,6 +3460,17 @@ function renderVal(){const c=$('valCard');if(!c)return;if(!isVal()){c.hidden=tru
  c.innerHTML=`<h2>💘 La Saint-Valentin des Vilains</h2><p class="muted" style="margin:2px 0 10px">Tout le mois de février, <b>Cupidon Noir</b> envoûte un de tes héros chaque jour (3 au maximum à la fois). Envoie un héros envoûté en <b>mission</b> : si elle réussit, il est libéré et tu gagnes un <b>cœur</b>. Avec <b>7 cœurs</b>, tu gagnes la <b>Cape de Cupidon</b> (légendaire) et ✦ 10. En combat, des chérubins farceurs viennent aussi te taquiner.</p>
  <div class="vhrow">${hearts}<b class="vhn">${v.n} / 7</b></div>
  ${v.n>=7?'<p class="galok">💖 Cape de Cupidon gagnée ! Elle t’attend dans l’inventaire de l’onglet Équipement.</p>':hs.length?`<h3 style="margin:12px 0 6px">Héros envoûtés</h3><div class="venv">${hs.map(h=>`<div class="venvh"><div class="venvf">${figure(POW[h.power].c,1,look(h))}<span>💘</span></div><b>${esc(h.name)}</b><small>${h.busy?'en mission…':'à envoyer en mission'}</small></div>`).join('')}</div>`:'<p class="muted" style="margin:10px 0 0">Aucun héros envoûté pour l’instant. Cupidon Noir frappera demain…</p>'}`}
+/* ---------- événement de mai : le Grand Ménage ---------- */
+function menSt(){const y=new Date().getFullYear();if(!S.men||S.men.y!==y)S.men={y,done:[]};return S.men}
+function menClean(d){const m=menSt();if(!DIST.includes(d)||m.done.includes(d))return;m.done.push(d);const cr=Math.ceil(1200*1.18**Math.min(60,Math.max(0,S.best-1)));S.cr+=cr;
+ setTimeout(()=>toast(`🌸 <b>${esc(d)}</b> est propre et fleuri ! <b>${V(cr)}</b> · ${m.done.length} / ${DIST.length} quartiers`),900);
+ if(m.done.length>=DIST.length&&!m.cape){m.cape=1;const it={id:++S.seq,slot:'cape',r:4,m:5,v:Math.round(IV[4]*1.15)};S.inv=S.inv||[];S.inv.push(it);S.shards=(S.shards||0)+10;
+  setTimeout(()=>{boom('VILLE FLEURIE !','#ff9de2','50%',1);toast(`${itemImg(it,30)} Toute la ville est propre ! <b>Cape fleurie</b> (légendaire) dans l’inventaire + ✦ 10`)},1800)}
+ try{CITY.update()}catch(e){}}
+function renderMen(){const c=$('menCard');if(!c)return;if(!isMen()){c.hidden=true;return}c.hidden=false;const m=menSt(),n=m.done.length;
+ c.innerHTML=`<h2>🌸 Le Grand Ménage</h2><p class="muted" style="margin:2px 0 10px">Tout le mois de mai, les vilains ont laissé la ville en désordre : sacs-poubelles et tags dans chaque quartier. Réussis une <b>mission</b> dans un quartier pour le nettoyer : les déchets disparaissent, des <b>fleurs</b> poussent autour du monument et tu gagnes des Héroïx. Quand les <b>${DIST.length} quartiers</b> sont propres, tu gagnes la <b>Cape fleurie</b> (légendaire) et ✦ 10.</p>
+ <div class="row" style="justify-content:space-between;margin-bottom:6px"><b class="galn">${n} / ${DIST.length}</b><span class="muted">quartiers propres</span></div><div class="prog" style="margin-bottom:10px"><i style="width:${n/DIST.length*100}%"></i></div>
+ <div class="menl">${DIST.map(d=>`<span class="${m.done.includes(d)?'ok':''}">${m.done.includes(d)?'🌸':'🗑️'} ${esc(d)}</span>`).join('')}</div>${m.cape?'<p class="galok">🌸 Cape fleurie gagnée ! Elle t’attend dans l’inventaire de l’onglet Équipement.</p>':''}`}
 /* ---------- événement d'avril : la Chasse aux Œufs ---------- */
 function eggSt(){const y=new Date().getFullYear();if(!S.egg||S.egg.y!==y)S.egg={y,n:0,d:'',dn:0,gw:'',cols:[]};return S.egg}
 const weekKey=()=>Math.floor((Date.now()+3*864e5)/6048e5);
@@ -4447,8 +4460,15 @@ function cityAnims(d,s,host){if(!host)return;const G=new T.Group();s.add(G);cons
   rd.render(sc,cam);
   const w=rd.domElement.clientWidth,h=rd.domElement.clientHeight,v=new T.Vector3();pinsEl.childNodes.forEach((n,i)=>{const p=pinPos[i];if(!p)return;v.set(p[0],p[1],p[2]).project(cam);n.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px)`});
   if(lblEl){lblEl.hidden=!!zoneD;if(!zoneD)lblEl.childNodes.forEach((n,i)=>{const p=lblPos[i];if(!p)return;v.set(p[0],p[1],p[2]).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;n.style.display=vis?'':'none';if(vis)n.style.transform=`translate(-50%,-50%) translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px)`})}}
+ let menG=null;function menDeco(){if(menG){root.remove(menG);menG=null}if(!isMen())return;menG=new T.Group();root.add(menG);const st=menSt(),PC=[0xff9de2,0xffe27a,0xffffff,0xd7b5ff,0xff7b7b,0x7ee8ff];
+  for(const d of DIST){if(['Port','Docks','Fête foraine','Pont suspendu','Autoroute'].includes(d))continue;const p=Object.values(PLACE).find(q=>q[2]===d);if(!p)continue;const [cx,cz]=W(p[0],p[1]),cl=st.done.includes(d);
+   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz],j)=>{const cg=new T.Group();cg.position.set(cx+sx*1.42,0,cz+sz*1.42);cg.scale.setScalar(1.7);menG.add(cg);const x=0,z=0;
+    if(cl){const bd=new T.Mesh(new T.CylinderGeometry(.26,.28,.06,12),M(0x3f8f3a));bd.position.set(x,.05,z);cg.add(bd);for(let k=0;k<7;k++){const a=k/7*Math.PI*2+j,r=k?.15:0,f=new T.Mesh(new T.SphereGeometry(.065,8,6),M(PC[(k+j)%PC.length]));f.position.set(x+Math.cos(a)*r,.11,z+Math.sin(a)*r);cg.add(f)}}
+    else{for(const [ox,oz,s] of [[0,0,1],[.16,.08,.8]]){const b=new T.Mesh(new T.SphereGeometry(.13*s,10,8),M(0x1c1c22));b.scale.y=.85;b.position.set(x+ox,.12*s+.04,z+oz);cg.add(b)}
+     const cn=new T.Mesh(new T.CylinderGeometry(.06,.06,.16,8),M(0x9aa3b0));cn.rotation.z=Math.PI/2;cn.position.set(x-.17,.08,z+.1);cg.add(cn);
+     const tg=new T.Mesh(new T.PlaneGeometry(.42,.2),M([0xff3fd8,0x7ee8ff,0xc9ff3f][j%3]));tg.rotation.x=-Math.PI/2;tg.position.set(x-.05,.04,z-.2);tg.rotation.z=.4*sx;cg.add(tg)}})}}
  function update(){if(!ok&&!build())return false;
-  stageUpd();for(const d of DIST){const c=crimeOf(d),m=disc[d];if(m){{const lib=isLib(d);m.el.style.background=lib?'#ffd23f':crimeCol(c);m.el.style.color=lib||c<45?'#16161c':'#fff';m.el.classList.toggle('lib',lib);m.el.title=d+(lib?' · libéré':' · criminalité '+Math.round(c)+' %')}}}
+  stageUpd();menDeco();for(const d of DIST){const c=crimeOf(d),m=disc[d];if(m){{const lib=isLib(d);m.el.style.background=lib?'#ffd23f':crimeCol(c);m.el.style.color=lib||c<45?'#16161c':'#fff';m.el.classList.toggle('lib',lib);m.el.title=d+(lib?' · libéré':' · criminalité '+Math.round(c)+' %')}}}
   if(zoneD){zoneView();return true}hud.innerHTML='';hud.hidden=true;ov.classList.remove('inzone');
   const used={},pos=[],items=[];const at=n=>{const p=placeOfName(n)||[400,230,'Ville'],k=p[2];used[k]=(used[k]||0)+1;const [x,z]=W(p[0],p[1]),o=(used[k]-1)*.9;return{x:x+o,z:z-o*.3,nm:used[k]>1?'':p[2]}};
   for(const m of S.missions){const q=at(m.name),c=m.ev?'#8e44ad':TCOL[(m.k||1)-1];pos.push([q.x,2.6,q.z]);
@@ -4650,6 +4670,7 @@ const isGal=()=>{try{if(localStorage.getItem('gal-test'))return true}catch(e){}c
 const GCRE=[['Roi des Gobelins','gob'],['Roi Troll','troll'],['Orque couronné','orc'],['Squelette royal','skel'],['Loup-roi','wolf']];
 const isVal=()=>{try{if(localStorage.getItem('val-test'))return true}catch(e){}return new Date().getMonth()===1};
 const ECRE=[['Lapin voleur d’œufs','gob'],['Gobelin en costume de lapin','gob'],['Loup déguisé en lapin','wolf'],['Troll chocolatier','troll']];
+const isMen=()=>{try{if(localStorage.getItem('men-test'))return true}catch(e){}return new Date().getMonth()===4};
 const isEgg=()=>{try{if(localStorage.getItem('egg-test'))return true}catch(e){}return new Date().getMonth()===3};
 const RCRE=[['Robot-boîte','robot'],['Robot-araignée','robot'],['Robot-ventouse','robot'],['Mini-tank rouillé','robot']];
 const isRob=()=>{try{if(localStorage.getItem('rob-test'))return true}catch(e){}return new Date().getMonth()===2};
@@ -4804,7 +4825,7 @@ const EQ={
   [['Cape de velours','#b5171f','#ffcf4a','plain',0],['Cape de pluie','#ffd23f','#2b2b33','plain',1],['Cape du marché','#2a6fdb','#ffd166','stripe',0]],
   [['Cape renforcée','#6e7480','#c9ccd3','bolts',0],['Cape de la nuit','#1b1b3a','#ffe14d','stars',0],['Cape de la forêt','#2f7a2a','#8bd450','leaf',0]],
   [['Cape du Phénix','#e85d04','#ffd23f','flame',0],['Cape des glaces','#5ab8ff','#ffffff','ice',0],['Cape du roi','#9d0208','#ffffff','fur',0]],
-  [['Cape céleste','#14213d','#ffcf4a','stars',1],['Cape éternelle','#ffcf4a','#ffffff','gem',1],['Cape aurore','#7b2cbf','#7ee8ff','rainbow',1],['Cape du blizzard','#1f5fa8','#ffffff','ice',1],['Cape de Cupidon','#ff4f8b','#ffffff','hearts',1]]],
+  [['Cape céleste','#14213d','#ffcf4a','stars',1],['Cape éternelle','#ffcf4a','#ffffff','gem',1],['Cape aurore','#7b2cbf','#7ee8ff','rainbow',1],['Cape du blizzard','#1f5fa8','#ffffff','ice',1],['Cape de Cupidon','#ff4f8b','#ffffff','hearts',1],['Cape fleurie','#ff9de2','#2bb673','leaf',1]]],
  masque:[[['Masque en carton','#d9b98a','#8b6b4a','plain',0],['Loup de carnaval','#e63946','#ffd23f','dots',0],['Bandeau ninja','#2b2b33','#e63946','plain',2]],
   [['Masque de hockey','#f3efe4','#e63946','holes',1],['Masque de soudeur','#3b3b44','#7ee8ff','visor',1],['Masque de lutteur','#2a6fdb','#ffd23f','flame',1]],
   [['Masque de chrome','#c9ccd3','#5ad1ff','plain',1],['Masque du renard','#f77f00','#ffffff','fox',0],['Masque à visière','#2b2b33','#ff3fd8','visor',0]],
@@ -4991,7 +5012,7 @@ function startWb(){wbEnsure();wbTickets();if(!(S.wbt>0)||S.wb.hp<=0||S.koUntil||
  view='combat';renderTabs();scrollTo(0,0);boom('BOSS DE LA SEMAINE !','#e63946','50%',1);S.log=`🐙 Assaut contre ${esc(S.wb.name)} : 30 secondes !`;save()}
 function endWb(){const dealt=S.wbStart-S.wb.hp;S.wbUntil=0;S.foes=null;foeShown=false;R.setFoes&&R.setFoes([]);S.log=`Fin de l’assaut : ${fmt(dealt)} dégâts infligés au boss de la semaine.`;toast(S.log);renderDefis();save()}
 function renderDefis(){if(!S.power)return;try{renderDefis0()}finally{lockCards([['wbCard','wb'],['tourCard','tournoi'],['wkCard','hebdo']])}}
-function renderDefis0(){newDay();wbEnsure();wbTickets();renderAdvent();renderGal();renderVal();renderRob();renderEgg();renderWeek();renderTourCard();renderStory();
+function renderDefis0(){newDay();wbEnsure();wbTickets();renderAdvent();renderGal();renderVal();renderRob();renderEgg();renderMen();renderWeek();renderTourCard();renderStory();
  const c=S.chest||{day:1,cr:0,sh:0,got:1},day=((S.streak||1)-1)%7+1;if(c.got==null)c.got=1;
  $('chestCard').innerHTML=`<h2>Coffre du jour</h2><p class="muted" style="margin:2px 0 10px">Un nouveau coffre chaque jour à minuit. Série actuelle : <b>${S.streak||1} jour${(S.streak||1)>1?'s':''}</b>.</p>
   <div class="chmain">${c.got?`<div class="chbox done">📦</div><div><b>Coffre ouvert ✔</b><br><span class="muted">Prochain coffre dans <b data-end="${nextMidnight()}"></b></span></div>`:`<button class="chbox ready" data-chest aria-label="Ouvrir le coffre du jour">🎁</button><div><b>Touche le coffre pour l’ouvrir !</b><br><span class="muted">+${V(c.cr)}${c.gm?' · 💎 '+c.gm:''}${c.sh?' · ✦ 1':''}</span></div>`}</div>
@@ -5014,7 +5035,7 @@ function renderDefis0(){newDay();wbEnsure();wbTickets();renderAdvent();renderGal
 
 /* ---------- onglet Combat : pastilles, message boss, gains qui volent, vitesse ---------- */
 function evBadge(){if(isXmas()){const yr=new Date().getMonth()===0?new Date().getFullYear()-1:new Date().getFullYear();return['🎄',((S.adv||{})[yr]||[]).length+'/24','advCard','Calendrier de l’Avent']}
- if(isGal())return['👑',galSt().n+'/10','galCard','La Galette des Rois'];if(isVal())return['💘',valSt().n+'/7','valCard','La Saint-Valentin des Vilains'];if(isRob())return['🤖',robSt().n+'/12','robCard','L’Invasion des Robots'];if(isEgg())return['🥚',eggSt().n+'/30','eggCard','La Chasse aux Œufs'];return null}
+ if(isGal())return['👑',galSt().n+'/10','galCard','La Galette des Rois'];if(isVal())return['💘',valSt().n+'/7','valCard','La Saint-Valentin des Vilains'];if(isRob())return['🤖',robSt().n+'/12','robCard','L’Invasion des Robots'];if(isEgg())return['🥚',eggSt().n+'/30','eggCard','La Chasse aux Œufs'];if(isMen())return['🌸',menSt().done.length+'/'+DIST.length,'menCard','Le Grand Ménage'];return null}
 const spdMax=()=>bonOn('spdU')||S.pass3?3:S.best>=30?2:1;
 const spdN=()=>bonOn('spdU')?3:Math.min(S.spd||1,spdMax());
 function renderCSide(){const el=$('cSide');if(!el||!S.power)return;const c=S.chest,e=evBadge(),m=spdMax(),n=spdN();
@@ -5193,6 +5214,7 @@ function resolve(a){const ok=Math.random()<a.ch,team=teamOf(a.team),names=team.m
  const gx=Math.round((a.xp||0)*(ok?1:0.2));if(ok)S.cr+=a.cr;team.forEach(h=>heroXp(h,gx));gainXp(gx*0.5);
  const pl=placeOfName(a.name);if(pl){S.crime[pl[2]]=Math.max(0,crimeOf(pl[2])-(ok?35:10))}bump('missions');if(ok)bump('missionsOk');
  if(ok&&isVal())valFree(team);
+ if(ok&&isMen()&&pl)menClean(pl[2]);
  if(a.ev&&ok){dropItem(1);bump('events')}
  if(a.rw&&ok){const k=a.k||1;if(a.rw==='item'){dropItem(k>=4?2:1)||(S.gems=(S.gems||0)+3*k)}else if(a.rw==='ticket'){S.tix=S.tix||{};const t=k>=5?'o':k>=3?'a':'b';S.tix[t]=(S.tix[t]||0)+1}else if(a.rw==='gems')S.gems=(S.gems||0)+4*k}
  if(a.q&&ok){S.qx=S.qx||{};S.qx[a.q]=Math.max(qLv(a.q),(a.ql||0)+1);S.crime[a.q]=Math.max(0,crimeOf(a.q)-15);if(isLib(a.q)){S.crime[a.q]=0;S.shards=(S.shards||0)+5;S.gems=(S.gems||0)+25;S.cr+=a.cr*3;setTimeout(()=>{boom('QUARTIER LIBÉRÉ !','#2bb673','40%',1);sfx('win');toast(`🏙️ <b>${esc(a.q)}</b> est libéré ! ✦ 5 et un gros bonus d’Héroïx.`)},600)}}
