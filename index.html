@@ -4569,6 +4569,14 @@ const SYN=[{n:'Choc thermique',i:'🔥❄️',need:['feu','glace'],d:'+12 % de d
 const squadPowers=()=>[S.power,...fighters().map(h=>h.power)];
 const synActive=()=>{const p=squadPowers(),set=new Set(p);return SYN.filter(x=>x.need?x.need.every(k=>set.has(k)):set.size>=x.div)};
 const synB=k=>synActive().reduce((a,x)=>a+(x[k]||0),0);
+const synOf=pows=>{const set=new Set([S.power,...pows]);return SYN.filter(x=>x.need?x.need.every(k=>set.has(k)):set.size>=x.div)};
+const synVal=x=>(x.dmg||0)+(x.hp||0)*.8+(x.en||0)*.5+(x.def||0)+(x.spd||0)*1.2;
+function bestSyn(av){const n=SQ(),by={};av.slice().sort((a,b)=>heroStr(b)-heroStr(a)).forEach(h=>{(by[h.power]=by[h.power]||[]).length<2&&by[h.power].push(h)});
+ const pool=Object.values(by).flat(),mx=Math.max(1,...pool.map(heroStr)),k=Math.min(n,pool.length);let best=null,bs=-1;
+ const sc=t=>synOf(t.map(h=>h.power)).reduce((a,x)=>a+synVal(x),0)+.03*t.reduce((a,h)=>a+heroStr(h)/mx,0)/Math.max(1,t.length);
+ const rec=(i,t)=>{if(t.length===k){const s=sc(t);if(s>bs){bs=s;best=t.slice()}return}if(pool.length-i<k-t.length)return;t.push(pool[i]);rec(i+1,t);t.pop();rec(i+1,t)};rec(0,[]);
+ const team=best||[];if(team.length<n){const rest=av.filter(h=>!team.includes(h)).sort((a,b)=>heroStr(b)-heroStr(a));team.push(...rest.slice(0,n-team.length))}
+ return{team,syn:synOf(team.map(h=>h.power))}}
 const foeEls=()=>alive().map(f=>f.el).filter(Boolean);
 function vsFoes(pw){const e=foeEls();if(!e.length)return null;const m=e.reduce((a,el)=>a+elMul(pw,el),0)/e.length;return m>1.05?'good':m<.95?'bad':'ok'}
 const vsTag=pw=>{const v=vsFoes(pw);return v?`<span class="vs ${v}">${v==='good'?'💥 Efficace ici':v==='bad'?'🛡 Faible ici':'≈ Neutre ici'}</span>`:''};
@@ -5103,7 +5111,7 @@ function renderHeroes(){
  $('heroes').innerHTML=list.length?(agView==='cards'?list.map(card).join('')+(agFilt==='all'?next:''):list.map(row).join('')):'<p class="muted">Aucun héros dans cette catégorie.</p>';
  $('bldCard').innerHTML=`<p class="muted" style="margin:2px 0 10px">Chaque niveau de salle ajoute un étage à ta tour. Capacité actuelle : ${CAP()} héros (Dortoirs : +4 par niveau).</p><div class="bldg">${BLD.map(b=>{const l=BL(b.k),c=bldCost(b);return`<div class="bld"><b>${b.n}</b><small>${b.d}</small><div class="pips">${Array.from({length:b.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><button class="btn alt" data-bld="${b.k}" data-cost="${l>=b.max?0:c}" ${l>=b.max?'disabled':''}>${l>=b.max?'Niveau maximum':(l?'Améliorer':'Construire')+' · '+V(c)}</button></div>`}).join('')}</div>`;
  renderTour();
- $('squad').innerHTML=`<h2>Escouade de combat</h2><div class="sqbtns"><button class="btn" data-sqauto="best">⭐ Meilleure équipe</button><button class="btn alt" data-sqauto="low">📈 Faire progresser les petits niveaux</button></div><p class="muted" style="margin:2px 0 10px">Touche une place pour choisir qui combat avec toi (${SQ()} places). Une place libre, ou dont le héros est absent, est remplie automatiquement par le plus puissant disponible.</p>
+ $('squad').innerHTML=`<h2>Escouade de combat</h2><div class="sqbtns"><button class="btn" data-sqauto="best">⭐ Meilleure équipe</button><button class="btn" data-sqauto="syn">🔗 Meilleure synergie</button><button class="btn alt" data-sqauto="low">📈 Faire progresser les petits niveaux</button></div><p class="muted" style="margin:2px 0 10px">Touche une place pour choisir qui combat avec toi (${SQ()} places). Une place libre, ou dont le héros est absent, est remplie automatiquement par le plus puissant disponible.</p>
   <div class="slots">${Array.from({length:SQ()},(_,i)=>i).map(i=>{const h=fig[i];if(!h)return`<button class="slot empty" data-slotpick="${i}">＋ Choisir un héros</button>`;const p=POW[h.power];
    return`<button class="slot" data-slotpick="${i}" style="--pc:${p.c};--rc:${rar(h).c}">${figure(p.c,1,look(h))}<div><b>${esc(h.name)}</b><small>${inSquad(h)?'Choisi par toi':'Auto · le plus puissant'} · ${p.n}</small>${vsTag(h.power)}</div></button>`}).join('')}</div>`;
  const act=synActive(),pw=new Set(squadPowers());
@@ -5318,6 +5326,8 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')
  else if(t.dataset.qclaim!=null){const q=(S.quests||[])[+t.dataset.qclaim];if(!q||q.done||!q.ready)return;chestBurst(t);q.done=1;const cr=Math.ceil(ecoBase()*25);S.cr+=cr;const g=qgOf(q,+t.dataset.qclaim),gf=giveGift(g.k);sfx('win');save();renderTop();
   setTimeout(()=>{modal(`<div class="chopen"><div class="chbox open">${g.i}</div><h2>Quête réussie !</h2><p>${esc(q.n.replace('{n}',q.t))}</p><p class="chloot"><b>+${V(cr)}</b><b>🎁 ${gf}</b></p><button class="btn" data-close>Super !</button></div>`);renderDefis()},450)}
  else if(t.dataset.qbonus!=null){if(S.qBonus||!(S.quests||[]).every(q=>q.done))return;chestBurst(t);S.qBonus=1;S.gems=(S.gems||0)+15;giveGift('ticketA');sfx('win');save();renderTop();setTimeout(()=>{modal(`<div class="chopen"><div class="chbox open">🌟</div><h2>Bonus du jour !</h2><p>Les 3 quêtes sont terminées.</p><p class="chloot"><b>💎 +15</b><b>🎟️ Ticket Argent</b></p><button class="btn" data-close>Merci !</button></div>`);renderDefis()},450)}
+ else if(t.dataset.sqauto==='syn'){const hs=S.heroes.filter(h=>avail(h)&&!h.ko);if(!hs.length){toast('Aucun héros disponible pour le moment.');return}const r=bestSyn(hs);S.squad=r.team.map(h=>h.id);sfx('win');
+  toast(`🔗 Meilleure synergie : ${r.team.map(h=>esc(h.name)).join(', ')}.${r.syn.length?` Bonus actifs : ${r.syn.map(x=>x.i+' '+x.n).join(', ')}.`:' Aucune synergie possible avec tes héros disponibles.'}`);renderHeroes();save()}
  else if(t.dataset.sqauto){const ok=h=>avail(h)&&!h.ko,hs=S.heroes.filter(ok);if(!hs.length){toast('Aucun héros disponible pour le moment.');return}const low=t.dataset.sqauto==='low';
   hs.sort((a,b)=>low?(a.lvl-b.lvl)||(heroStr(a)-heroStr(b)):heroStr(b)-heroStr(a));S.squad=hs.slice(0,SQ()).map(h=>h.id);sfx('win');toast(low?`📈 Escouade d’entraînement : ${hs.slice(0,SQ()).map(h=>esc(h.name)+' (niv. '+h.lvl+')').join(', ')} gagnent l’XP des combats.`:`⭐ Meilleure équipe en place : ${hs.slice(0,SQ()).map(h=>esc(h.name)).join(', ')}.`);renderHeroes();save()}
  else if(t.dataset.eqwho!=null){S.eqWho=t.dataset.eqwho==='me'?'me':+t.dataset.eqwho;renderSolo()}
